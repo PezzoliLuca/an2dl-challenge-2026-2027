@@ -4,6 +4,7 @@ data/
 Lectures/
 Exercise sessions/
 Kaggle challenge screenshots/
+ANNDL_exercises/
 
 # Outputs, checkpoints, logs, archives
 outputs/
@@ -36,3 +37,5 @@ env/
 *.swo
 .vscode/
 .idea/
+
+CLAUDE.md
