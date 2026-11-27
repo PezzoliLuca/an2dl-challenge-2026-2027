@@ -7,7 +7,17 @@ Kaggle challenge screenshots/
 ANNDL_exercises/
 
 # Outputs, checkpoints, logs, archives
-outputs/
+**/outputs/*
+!/outputs/shared/
+/outputs/shared/*
+# Shared EDA and preprocessing results used by all four teammates
+!/outputs/shared/image_stats.csv
+!/outputs/shared/train_audit.csv
+!/outputs/shared/field_links.csv
+!/outputs/shared/train_manifest.csv
+!/outputs/shared/test_manifest.csv
+!/outputs/shared/fold_stats.json
+!/outputs/shared/galaxy_data.py
 logs/
 *.pt
 *.pth
