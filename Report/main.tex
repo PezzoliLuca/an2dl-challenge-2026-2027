@@ -2,11 +2,11 @@
 \usepackage{an2dl}
 
 % Team data: 4 members.
-\teamname{Team Name}
-\member{Name1 Surname1}{Student ID 1}{kaggle1}
-\member{Name2 Surname2}{Student ID 2}{kaggle2}
-\member{Name3 Surname3}{Student ID 3}{kaggle3}
-\member{Name4 Surname4}{Student ID 4}{kaggle4}
+\teamname{Overfitting Society}
+\member{Luca Pezzoli}{Student ID 1}{kaggle1}
+\member{Diana Bonalumi}{Student ID 2}{kaggle2}
+\member{Alex Hathaway}{Student ID 3}{kaggle3}
+\member{Asli Pektekin}{322682}{kaggle4}
 % \member{Name5 Surname5}{Student ID 5}{kaggle5}
 
 \begin{document}
@@ -16,9 +16,10 @@
            % to use the full three-page allowance.
 
 % =========================================================
-\section{Dataset Description}
+\section{Dataset Description - recommended: 5 lines}
 \label{sec:dataset}
 % =========================================================
+The ten-class galaxy classification dataset contains 4,328 labelled training images and 14,736 test images, all \(256 \times 256\) RGB PNGs. Compared with the training set, some test images have stronger green or magenta colour casts, darker sky backgrounds, or less fine detail. The raw training set also contains corrupted images and is imbalanced, with 744 Gnocchi images and only 83 Penne images. These findings motivated training-set cleaning and experiments with photometric augmentation.
 
 \guide{Describe the dataset in no more than five lines of text in the
 compiled report. Include only the essential information: task, dataset
@@ -29,6 +30,23 @@ characteristics.}
 \section{Pre-processing}
 \label{sec:preprocessing}
 % =========================================================
+\textbf{Cleanup}
+
+First, we verified that all 19,064 PNG files matched their CSV IDs  and had distinct pixel hashes. Next, We removed 332 training images containing pasted alien faces by flagging images with more than 6.2\% of their pixels in a pale-yellow RGB range and visually inspecting examples around the cutoff. We also removed one near-blank training frame with a grayscale intensity standard deviation below 5 on the 0–255 scale.
+
+Then, to identify altered copies, we matched background stars, whose positions can remain recognizable after changes in brightness or noise. We subtracted two versions of each image smoothed at different Gaussian scales to highlight the stars, masked the central galaxy, and compared the remaining patterns using cosine similarity. We linked pairs with similarity above 0.70 and flagged the brighter view as a candidate copy when its sky was more than 10 intensity units brighter. Comparing the labels revealed 995 copies with swaps between Gnocchi and Ravioli or between the two Fusilli classes. The remaining copy had an ambiguous match. We removed all 996 altered copies and six original views from three pairs with conflicting labels. We also found four pairs of Gemelli images showing slightly shifted crops of the same sky field. Both images in each pair had the same label, so we retained all eight.
+
+After cleaning, 2,993 of the 4,328 labelled images remained. The class imbalance persisted, with 445 Gnocchi images and only 56 Penne images.
+
+\textbf{Augmentation recipes.}
+Three recipes were considered. Note: we should just put whichever one we're using at the end so it's shorter
+\begin{enumerate}
+    \item \texttt{geometry} used rotations in multiples of \(90^\circ\) and reflections to show galaxies in different orientations.
+    \item \texttt{photometric} added brightness, contrast, saturation, and hue changes, along with mild Gaussian blur. We included blur because 29\% of test images scored below the first percentile of the cleaned training set on the Laplacian-based fine-detail measure.
+    \item \texttt{photometric\_sky} extended the photometric recipe by shifting each RGB channel's median border intensity to 30 on the 0--255 scale.
+\end{enumerate}
+
+We adopted \texttt{photometric} as the default for subsequent experiments.
 
 \guide{Briefly describe any data cleaning and pre-processing steps shared
 by the experiments (e.g., removing invalid samples, resizing,
@@ -40,22 +58,23 @@ Section~\ref{sec:log}.}
 \section{Experiments Log}
 \label{sec:log}
 % =========================================================
-
+\guide{FINAL SUBMISSION HERE !}
 \guide{Briefly introduce the final submission, the evaluation protocol,
 and the training choices shared by all experiments.}
 
+
 % Optional: delete this table if you describe the setup in prose.
 \begin{center}
-\small\color{gray}
+\small
 \begin{tabularx}{\linewidth}{@{}lX@{}}
     \toprule
     \textbf{Item} & \textbf{Setting} \\
     \midrule
-    Data split        & \guide{e.g., stratified 80/20 hold-out; 5-fold cross-validation} \\
-    Metric            & \guide{e.g., macro F1, higher is better} \\
-    Repetitions       & \guide{e.g., mean and standard deviation over 3 seeds} \\
-    Training defaults & \guide{e.g., AdamW, learning rate $10^{-3}$ with cosine decay, early stopping on validation F1} \\
-    Compute           & \guide{e.g., one T4 GPU, about 1 hour per run} \\
+    Data split        &  Five fixed folds on 2,993 retained images, stratified by class and grouped by sky field. We kept both views of each of the four matched Gemelli pairs in the same fold to prevent the same field from appearing in both training and validation. \guide{e.g., stratified 80/20 hold-out; 5-fold cross-validation} \\
+    Metric            & Weighted F1 on pooled out-of-fold predictions for clean and shifted validation. The shifted version applies fixed colour, brightness, and blur changes to each image to approximate the test-set shift. We used the shifted score to guide model selection.\guide{e.g., macro F1, higher is better} \\
+    Repetitions       & Each configuration was trained once per evaluated fold.\guide{e.g., mean and standard deviation over 3 seeds} \\
+    Training defaults & ImageNet-pretrained backbones, dropout of 0.2 in the classification head, and \(256 \times 256\) inputs with ImageNet normalization. Train the head for 5 epochs with Adam at \(10^{-3}\), then fine-tune for up to 35 epochs at \(10^{-4}\), keeping batch-normalization statistics fixed where applicable. Stop fine-tuning early if weighted F1 on clean validation fails to improve for 8 consecutive epochs.\guide{e.g., AdamW, learning rate $10^{-3}$ with cosine decay, early stopping on validation F1} \\
+    Compute           &  Mufasa cluster (A100, full or 20 GB slice), a shared Tesla P100 and Colab T4, RTX 4050 laptop (6 GB); about 20 min to 2 h per 5-fold run\guide{e.g., one T4 GPU, about 1 hour per run} \\
     \bottomrule
 \end{tabularx}
 \end{center}
@@ -64,6 +83,9 @@ and the training choices shared by all experiments.}
 \subsection{E01: Baseline}
 \label{exp:e01}
 % ---------------------------------------------------------
+We began with architectures covered in the course. As gains on shifted validation became smaller, we tested models beyond the course material to see whether they could improve performance
+
+Therefore, We used ImageNet-pretrained EfficientNet-B0 as our baseline, following the transfer-learning and fine-tuning procedure from Exercise 07. We used only rotations and reflections for augmentation.
 \guide{Then, for each
 experiment, explain why you ran it, what changed relative to an earlier
 experiment, and what you observed. Write ``--'' in results tables for
@@ -75,7 +97,7 @@ accuracy exceeds validation accuracy by [TODO] points, which suggests
 overfitting.'' Cite non-standard components~\cite{lecun2015deep}.}
 
 \begin{results}
-    Baseline CNN & 0.000 $\pm$ 0.000 & 0.000 \\
+    Baseline CNN & 0.758 $\pm$ 0.000? & 0.745 \\
 \end{results}
 
 % ---------------------------------------------------------
@@ -122,13 +144,16 @@ limitations remain. If relevant, mention promising changes not tested.}
 \appendix
 
 \section{Team Contributions (mandatory)}
+All four team members independently explored the dataset and contributed to the shared pre-processing and evaluation protocol.
+
+
 \guide{One line per member, listing experiments and other
 activities. Example:}
 
-\guide{\textbf{Name1 Surname1}: data analysis, pre-processing study, E01.\\
-\textbf{Name2 Surname2}: validation protocol, E02, final ensemble.\\
-\textbf{Name3 Surname3}: augmentation study, E03, report writing.\\
-\textbf{Name4 Surname4}: hyperparameter tuning, E04, final report revision.}
+\textbf{Luca Surname1}: data analysis, pre-processing study, E01.\\
+\textbf{Diana Surname2}: validation protocol, E02, final ensemble.\\
+\textbf{Alex Surname3}: augmentation study, E03, report writing.\\
+\textbf{Asli Pektekin}: hyperparameter tuning, E04, final report revision.
 
 \section{Use of AI and External Tools (mandatory)}
 \guide{List every AI model or tool used, with its exact name and version,
