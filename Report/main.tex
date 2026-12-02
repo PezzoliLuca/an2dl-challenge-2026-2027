@@ -138,9 +138,7 @@ and the training choices shared by all experiments.}
 \subsection{E01: Baseline}
 \label{exp:e01}
 % ---------------------------------------------------------
-We began with architectures covered in the course. As gains on shifted validation became smaller, we tested models beyond the course material to see whether they could improve performance
-
-Therefore, We used ImageNet-pretrained EfficientNet-B0 as our baseline, following the transfer-learning and fine-tuning procedure from Exercise 07. We used only rotations and reflections for augmentation.
+As a baseline, we trained a single model with basic augmentation to see how well it performed on both clean and shifted validation images. We used the ImageNet-pretrained EfficientNet-B0 from Exercise 07 with the same transfer-learning procedure: first train a new classification head with the backbone frozen, then fine-tune the whole network. The only augmentations were rotations in 90° steps and flips. The baseline achieved a weighted F1 of 0.795 on clean validation, nearly four points higher than on shifted validation. The public leaderboard score was closer to the shifted validation score, so we used shifted validation to guide model selection in later experiments.
 \guide{Then, for each
 experiment, explain why you ran it, what changed relative to an earlier
 experiment, and what you observed. Write ``--'' in results tables for
@@ -156,7 +154,7 @@ overfitting.'' Cite non-standard components~\cite{lecun2015deep}.}
 \end{results}
 
 % ---------------------------------------------------------
-\subsection{E02: Short Descriptive Title}
+\subsection{E02: Test Calibrated Augmentation}
 \label{exp:e02}
 % ---------------------------------------------------------
 
@@ -180,7 +178,40 @@ public leaderboard, so we keep it.'' One table row per variant.}
     \guide{\dots} & 0.000 $\pm$ 0.000 & 0.000 \\
 \end{results}
 
-% Copy the E03 block for each further experiment (E04, E05, ...).
+% ---------------------------------------------------------
+\subsection{E04: Fine Tuning Recipe and Image Size}
+\label{exp:e04}
+% ---------------------------------------------------------
+
+\guide{\dots}
+
+\begin{results}
+    \guide{\dots} & 0.000 $\pm$ 0.000 & 0.000 \\
+\end{results}
+
+% ---------------------------------------------------------
+\subsection{E05: Stage A, backbone comparison + teacher ensemble}
+\label{exp:e05}
+% ---------------------------------------------------------
+
+\guide{\dots}
+
+\begin{results}
+    \guide{\dots} & 0.000 $\pm$ 0.000 & 0.000 \\
+\end{results}
+
+% ---------------------------------------------------------
+\subsection{E06: Stage B, class-balanced pseudo-labelling}
+\label{exp:e06}
+% ---------------------------------------------------------
+
+\guide{\dots}
+
+\begin{results}
+    \guide{\dots} & 0.000 $\pm$ 0.000 & 0.000 \\
+\end{results}
+
+% ---------------------------------------------------------
 
 \guide{At the end of the log, briefly compare the experiments: which
 changes helped, whether offline and leaderboard scores agreed, and what
