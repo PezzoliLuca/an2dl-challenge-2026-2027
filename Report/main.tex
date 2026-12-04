@@ -4,7 +4,7 @@
 % Team data: 4 members.
 \teamname{Overfitting Society}
 \member{Luca Pezzoli}{Student ID 1}{kaggle1}
-\member{Diana Bonalumi}{Student ID 2}{kaggle2}
+\member{Diana Bonalumi}{10782654}{dianabonalumi}
 \member{Alex Hathaway}{Student ID 3}{kaggle3}
 \member{Asli Pektekin}{322682}{kaggle4}
 % \member{Name5 Surname5}{Student ID 5}{kaggle5}
@@ -19,7 +19,7 @@
 \section{Dataset Description}
 \label{sec:dataset}
 % =========================================================
-The ten-class galaxy classification dataset contains 4,328 labelled training images and 14,736 test images, all \(256 \times 256\) RGB PNGs. Compared with the training set, some test images have stronger green or magenta colour casts, darker sky backgrounds, or less fine detail. The raw training set also contains corrupted images and is imbalanced, with 744 images in the largest class, Gnocchi, and 83 in the smallest, Penne. These findings motivated training-set cleaning and experiments with photometric augmentation.
+The task is ten-class classification of $256 \times 256$ RGB galaxy images, scored by weighted F1, with 4,328 labelled training and 14,736 test images. The training set is imbalanced (744 Gnocchi vs.\ 83 Penne) and contains corrupted images. The test set is shifted: 18\% of test images have green or magenta casts, 15\% a darker sky and 29\% less fine detail than the training set. This motivated cleaning and photometric augmentation.
 
 \guide{Describe the dataset in no more than five lines of text in the
 compiled report. Include only the essential information: task, dataset
@@ -138,7 +138,7 @@ and the training choices shared by all experiments.}
 \subsection{E01: Baseline}
 \label{exp:e01}
 % ---------------------------------------------------------
-As a baseline, we trained a single model with basic augmentation to see how well it performed on both clean and shifted validation images. We used the ImageNet-pretrained EfficientNet-B0 from Exercise 07 with the same transfer-learning procedure: first train a new classification head with the backbone frozen, then fine-tune the whole network. The only augmentations were rotations in 90° steps and flips. The baseline achieved a weighted F1 of 0.795 on clean validation, nearly four points higher than on shifted validation. The public leaderboard score was closer to the shifted validation score, so we used shifted validation to guide model selection in later experiments.
+As a baseline, we trained a single model with basic augmentation to see how well it performed on both clean and shifted validation images. We used the ImageNet-pretrained EfficientNet-B0 with the same transfer-learning procedure: first train a new classification head with the backbone frozen, then fine-tune the whole network. The only augmentations were rotations in 90° steps and flips. The baseline achieved a weighted F1 of 0.795 on clean validation, nearly four points higher than on shifted validation. The public leaderboard score was closer to the shifted validation score, so we used shifted validation to guide model selection in later experiments.
 \guide{Then, for each
 experiment, explain why you ran it, what changed relative to an earlier
 experiment, and what you observed. Write ``--'' in results tables for
