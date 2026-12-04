@@ -5,7 +5,7 @@
 \teamname{Overfitting Society}
 \member{Luca Pezzoli}{Student ID 1}{kaggle1}
 \member{Diana Bonalumi}{10782654}{dianabonalumi}
-\member{Alex Hathaway}{Student ID 3}{kaggle3}
+\member{Alex Hathaway}{10829946}{alexhathaway11}
 \member{Asli Pektekin}{322682}{kaggle4}
 % \member{Name5 Surname5}{Student ID 5}{kaggle5}
 
@@ -138,7 +138,24 @@ and the training choices shared by all experiments.}
 \subsection{E01: Baseline}
 \label{exp:e01}
 % ---------------------------------------------------------
-As a baseline, we trained a single model with basic augmentation to see how well it performed on both clean and shifted validation images. We used the ImageNet-pretrained EfficientNet-B0 with the same transfer-learning procedure: first train a new classification head with the backbone frozen, then fine-tune the whole network. The only augmentations were rotations in 90° steps and flips. The baseline achieved a weighted F1 of 0.795 on clean validation, nearly four points higher than on shifted validation. The public leaderboard score was closer to the shifted validation score, so we used shifted validation to guide model selection in later experiments.
+% ---------------------------------------------------------
+\subsection{E01: Baseline}
+\label{exp:e01}
+% ---------------------------------------------------------
+To obtain a reference score, we fine-tuned an ImageNet-pretrained EfficientNet-B0
+on each of the five folds at the native \(256 \times 256\) resolution, with only
+rotations in \(90^\circ\) steps and flips as augmentation. The test
+prediction averages the five fold models. The baseline reached a weighted F1 of
+\todo{0.80} on clean validation but only \todo{0.76} on shifted validation, and its
+public score (\todo{0.745}) was close to the shifted one. We therefore used the
+shifted score to select models in all later experiments. Errors concentrate on
+Spaghetti alla rinfusa, Riccioli and Penne, and training loss kept falling after the
+best epoch while validation F1 stayed flat, which points to overfitting on the
+2,400 training images of each fold.
+
+\begin{results}
+    EfficientNet-B0, rotations and flips & \todo{0.758 $\pm$ 0.015} & \todo{0.745} \\
+\end{results}
 \guide{Then, for each
 experiment, explain why you ran it, what changed relative to an earlier
 experiment, and what you observed. Write ``--'' in results tables for
@@ -148,10 +165,6 @@ values not computed or not submitted.}
 shared settings stated above to obtain a reference score. Training
 accuracy exceeds validation accuracy by [TODO] points, which suggests
 overfitting.'' Cite non-standard components~\cite{lecun2015deep}.}
-
-\begin{results}
-    Baseline CNN & 0.758 $\pm$ 0.000? & 0.745 \\
-\end{results}
 
 % ---------------------------------------------------------
 \subsection{E02: Test Calibrated Augmentation}
