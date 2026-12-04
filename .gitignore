@@ -40,6 +40,18 @@ env/
 .pytest_cache/
 .mypy_cache/
 
+# LaTeX build artifacts of the report (compile with latexmk inside Report/)
+Report/*.aux
+Report/*.bbl
+Report/*.blg
+Report/*.log
+Report/*.out
+Report/*.fls
+Report/*.fdb_latexmk
+Report/*.synctex.gz
+Report/*.toc
+Report/main.pdf
+
 # OS & editor files
 .DS_Store
 ._*
