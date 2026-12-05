@@ -138,23 +138,20 @@ and the training choices shared by all experiments.}
 \subsection{E01: Baseline}
 \label{exp:e01}
 % ---------------------------------------------------------
-% ---------------------------------------------------------
-\subsection{E01: Baseline}
-\label{exp:e01}
-% ---------------------------------------------------------
 To obtain a reference score, we fine-tuned an ImageNet-pretrained EfficientNet-B0
 on each of the five folds at the native \(256 \times 256\) resolution, with only
 rotations in \(90^\circ\) steps and flips as augmentation. The test
 prediction averages the five fold models. The baseline reached a weighted F1 of
-\todo{0.80} on clean validation but only \todo{0.76} on shifted validation, and its
-public score (\todo{0.745}) was close to the shifted one. We therefore used the
+0.795 on clean validation but only 0.762 on shifted validation. Its public score
+(0.776) lay between the two and closer to the shifted one, so we used the
 shifted score to select models in all later experiments. Errors concentrate on
-Spaghetti alla rinfusa, Riccioli and Penne, and training loss kept falling after the
-best epoch while validation F1 stayed flat, which points to overfitting on the
-2,400 training images of each fold.
+Spaghetti alla rinfusa (F1 0.42), Riccioli (0.66) and Penne (0.70), and Riccioli
+absorbs 26\% of the Spaghetti alla rinfusa images. After about ten epochs the
+training loss kept falling while validation F1 stayed flat, which points to
+overfitting on the 2,400 training images of each fold.
 
 \begin{results}
-    EfficientNet-B0, rotations and flips & \todo{0.758 $\pm$ 0.015} & \todo{0.745} \\
+    EfficientNet-B0, rotations and flips & 0.762 $\pm$ 0.021 & 0.776 \\
 \end{results}
 \guide{Then, for each
 experiment, explain why you ran it, what changed relative to an earlier
