@@ -116,8 +116,9 @@ Section~\ref{sec:log}.}
 \guide{FINAL SUBMISSION HERE !}
 \guide{Briefly introduce the final submission, the evaluation protocol,
 and the training choices shared by all experiments.}
-
-
+Our final solution is a single round of pseudo-labelling on the test set.
+In Stage A, three ImageNet-pretrained CNNs (ConvNeXt-Base on RGB,
+EfficientNetV2-M on grayscale, ResNeXt-101 on RGB) are trained on the labelled images of each fold at \(384 \times 384\) with test-calibrated augmentation. For each fold, their averaged predictions select class-balanced pseudo-labels among the test images, using only models that never saw that fold. In Stage B, the same three networks, plus a DINOv2 ViT-L/14, are retrained on the labelled images together with these pseudo-labels. Each test image is predicted under 16 views (8 rotations and flips, repeated after a \(45^\circ\) rotation), and the members' probabilities are averaged with equal weights. We selected two submissions: the four-model ensemble which was just explained (shifted OOF weighted F1 0.867, public score 0.8778) and a three-CNN ensemble (0.861, 0.8754), which does not include DINOv2. The experiments below trace how we reached this pipeline from a single EfficientNet-B0 (E01); E07 and E08 describe its final steps.
 % Optional: delete this table if you describe the setup in prose.
 \begin{center}
 \small
