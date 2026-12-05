@@ -230,23 +230,25 @@ of different families rather than as a single larger network.
 \label{exp:e04}
 % ---------------------------------------------------------
 To set the training defaults, we ran two-fold ablations (folds 0--1, 1,198
-images, \texttt{photometric}, TTA8) on ResNeXt-50. Replacing flat Adam with
-AdamW, cosine decay, label smoothing (0.05) and layer-wise learning rates
-raised shifted weighted F1 from 0.828 to 0.832 (clean 0.845). The largest
-effect was batch normalization: unfreezing its statistics dropped shifted F1
-by 2.4 pp (0.808), while gradual unfreezing and \(224\times 224\) cropping
-both gave 0.804. Separate checks showed that the BN effect depends on the
-architecture (\(+0.5\) pp on EfficientNetV2-S, \(-0.8\) pp on DenseNet-121),
-so we froze BN where helpful. Upscaling to \(384\times 384\) was measured on
-top of unfrozen BN (batch 32): it gained \(+2.1\) pp on fold 0 but stopped
-early on fold 1, yielding 0.806 pooled, so \(384\times 384\) was validated
-later with frozen BN on five folds.
+images, \texttt{photometric\_sky}, TTA8) on ResNeXt-50. Replacing flat Adam
+with AdamW, cosine decay, label smoothing (0.05) and layer-wise learning
+rates raised shifted weighted F1 from 0.817 to 0.841 (clean 0.851, \(+2.4\)
+pp shifted) and lifted Spaghetti alla rinfusa from 0.425 to 0.515. Unfreezing
+batch normalization wiped out that gain, dropping shifted F1 back to 0.817
+(\(-2.4\) pp vs.\ the new recipe, clean 0.814), while gradual unfreezing
+(0.804) and \(224\times 224\) cropping (0.808) scored lower. Separate checks
+showed that BN freezing depends on the architecture (\(+0.5\) pp on
+EfficientNetV2-S, \(-0.8\) pp on DenseNet-121), so we froze BN where helpful.
+Upscaling to \(384\times 384\) was measured on top of unfrozen BN with batch
+size 32: it edged up on clean validation (0.819 vs.\ 0.814) but dropped to
+0.802 shifted due to noisier BN statistics, so \(384\times 384\) was
+validated later with frozen BN on five folds.
 
 \begin{results}
-    ResNeXt-50, Adam flat \(10^{-4}\), BN frozen (256 px, TTA8)  & 0.828 & -- \\
-    AdamW + cosine + label smoothing + layer-wise LRs, BN frozen & 0.832 & -- \\
-    + BN unfrozen                                                & 0.808 & -- \\
-    + \(384\times 384\) upscaling (BN unfrozen, batch 32)        & 0.806 & -- \\
+    ResNeXt-50, Adam flat \(10^{-4}\), BN frozen (256 px, TTA8)  & 0.817 & -- \\
+    AdamW + cosine + label smoothing + layer-wise LRs, BN frozen & 0.841 & -- \\
+    + BN unfrozen                                                & 0.817 & -- \\
+    + \(384\times 384\) upscaling (BN unfrozen, batch 32)        & 0.802 & -- \\
 \end{results}
 
 % ---------------------------------------------------------
