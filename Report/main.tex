@@ -1,6 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage{an2dl}
 
+\renewcommand{\guide}[1]{}
 % Team data: 4 members.
 \teamname{Overfitting Society}
 \member{Luca Pezzoli}{11135422}{lucapezzoli}
@@ -12,7 +13,7 @@
 \begin{document}
 
 \maketitle
-\showrules % Read and understand the rules, then remove this command
+%\showrules % Read and understand the rules, then remove this command
            % to use the full three-page allowance.
 
 % =========================================================
@@ -192,16 +193,38 @@ experiment.
 \end{results}
 
 % ---------------------------------------------------------
-\subsection{E03: Short Descriptive Title}
+\subsection{E03: Backbone Families}
 \label{exp:e03}
 % ---------------------------------------------------------
-
-\guide{\dots}
+% DRAFT: gray numbers are placeholders, to fill from
+% notebooks/shared/05_E03_backbone_families.ipynb after the Mufasa run.
+% Check every claim marked (VERIFY) against the outputs.
+With the photometric recipe fixed, we asked whether a different network would
+do better. We trained seven ImageNet-pretrained networks from four families
+with exactly the setup of E02, so that only the network changes: two larger
+EfficientNets (B2, B3), three variants of ResNet-50 (plain, with grouped
+convolutions in ResNeXt-50, and twice as wide in Wide ResNet-50-2),
+DenseNet-121 and ConvNeXt-Tiny. From this experiment on, all scores average
+the predictions over the 8 rotations and reflections of each image (TTA8).
+Scaling EfficientNet helped little: B2 gained \guide{0.0xx} over B0 and B3
+added nothing on top of B2 (VERIFY). Other families did better:
+\guide{ConvNeXt-Tiny} was the best single network (\guide{0.xxx}, \guide{x}/5
+folds above B0) (VERIFY). More importantly, networks from different families
+disagreed on \guide{x--y\%} of the test images, against \guide{z\%} within the
+same family (VERIFY), so their errors only partly overlap. An equal-weight
+average of one network per family reached \guide{0.xxx}, \guide{0.0xx} above
+its best member (VERIFY). We therefore build all later solutions as ensembles
+of different families rather than as a single larger network.
 
 \begin{results}
-    \guide{\dots} & 0.000 $\pm$ 0.000 & 0.000 \\
+    EfficientNet-B0 (E02, TTA8)            & \guide{0.000 $\pm$ 0.000} & --    \\
+    EfficientNet-B2 / B3                   & \guide{0.000 / 0.000}     & --    \\
+    ResNet-50 / ResNeXt-50 / WRN-50-2      & \guide{0.000 / 0.000 / 0.000} & -- \\
+    DenseNet-121                           & \guide{0.000 $\pm$ 0.000} & --    \\
+    ConvNeXt-Tiny                          & \guide{0.000 $\pm$ 0.000} & \guide{0.000} \\
+    Ensemble: ResNet family (3)            & \guide{0.000 $\pm$ 0.000} & \guide{0.000} \\
+    Ensemble: one per family (4)           & \guide{0.000 $\pm$ 0.000} & \guide{0.000} \\
 \end{results}
-
 % ---------------------------------------------------------
 \subsection{E04: Fine-Tuning Recipe and Resolution (Folds 0--1)}
 \label{exp:e04}
@@ -227,14 +250,16 @@ later with frozen BN on five folds.
 \end{results}
 
 % ---------------------------------------------------------
-\subsection{E05: Stage A, backbone comparison + teacher ensemble}
+\subsection{E05: Test-Calibrated Augmentation and Grayscale Input (Folds 0--1)}
 \label{exp:e05}
 % ---------------------------------------------------------
-
-\guide{\dots}
+Keeping the E04 recipe on ResNeXt-50 (folds 0--1, 256 px, TTA8), we introduced a harsher validation view matching the measured test-set rates of colour casts, darker skies and blur, and tested the A1 augmentation recipe of Section~\ref{sec:preprocessing}, Mixup (\(\alpha=0.3\)) and a three-channel grayscale input. Switching from \texttt{photometric} (A0) to A1 raised shifted weighted F1 from 0.834 to 0.843 and harsh F1 by \(+1.5\) pp (0.847 vs.\ 0.831), while also improving clean F1 (0.854 vs.\ 0.841). Mixup dropped harsh F1 by 0.9 pp (0.822) because overlaying two galaxies mimics Spaghetti alla rinfusa and Gemelli, and combining it with A1 still trailed A1 alone (0.842 harsh), so we discarded it. The grayscale model lost almost nothing under the harsh shift (0.835 clean to 0.834 harsh), and a 50/50 RGB + grayscale blend reached 0.853 shifted (0.848 harsh), motivating the grayscale EfficientNetV2-M twin in our final ensemble.
 
 \begin{results}
-    \guide{\dots} & 0.000 $\pm$ 0.000 & 0.000 \\
+    A0: shared \texttt{photometric} (E04 recipe)     & 0.834 & -- \\
+    A1: test-calibrated augmentation (harsh +1.5 pp) & 0.843 & -- \\
+    A2: A0 + Mixup (harsh \(-0.9\) pp)               & 0.832 & -- \\
+    50/50 blend (A0 RGB + A4 grayscale)              & 0.853 & -- \\
 \end{results}
 
 % ---------------------------------------------------------
