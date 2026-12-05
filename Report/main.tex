@@ -169,27 +169,27 @@ overfitting.'' Cite non-standard components~\cite{lecun2015deep}.}
 \subsection{E02: Photometric Augmentation}
 \label{exp:e02}
 % ---------------------------------------------------------
-% DRAFT: gray numbers are placeholders, to fill from
-% notebooks/shared/04_E02_photometric_augmentation.ipynb after the Mufasa run.
-% Check every claim marked (VERIFY) against the outputs.
 To close the gap between clean and shifted validation in E01, we kept the
 model, folds, training and seeds of E01 and changed only the augmentation
 recipe. The photometric recipe adds random brightness, contrast and saturation
 changes, occasional hue shifts and a mild Gaussian blur to every training
 image. A second variant also moves the sky background of every image to a
-common level. Photometric augmentation raised the shifted score by
-\guide{0.0xx} points, on \guide{x} of the 5 folds (VERIFY), and halved the
-clean--shifted gap (VERIFY: \guide{0.0xx} against 0.033). The sky correction
-added nothing on top of it (VERIFY), so we kept the simpler recipe. Averaging
-the predictions over the 8 rotations and reflections of each image (TTA8)
-added a further \guide{0.00x} without retraining; we use it in every later
-experiment.
+common level. Photometric augmentation left the clean score unchanged (0.791)
+but raised the shifted score from 0.762 to 0.780, on 4 of the 5 folds, and
+reduced the clean--shifted gap from 0.033 to 0.011. The largest gains were on
+Fusilli stretti (+0.045 F1) and Spaghetti alla rinfusa (+0.042). The sky
+correction added 0.005 (0.786), or 0.002 with TTA8, and was the only recipe
+above E01 on all five folds. The margin is small compared with the variation
+between folds, but consistent, and the public score ranked the two recipes in
+the same order (0.796 against 0.793), so we continued with it in E03. Averaging the
+predictions over the 8 rotations and reflections of each image (TTA8) added a
+further 0.008 without retraining; we use it in every later experiment.
 
 \begin{results}
     E01 (rotations and flips)        & 0.762 $\pm$ 0.021 & 0.776 \\
-    + photometric                    & \guide{0.000 $\pm$ 0.000} & \guide{0.000} \\
-    + photometric + sky correction   & \guide{0.000 $\pm$ 0.000} & --    \\
-    + photometric, TTA8              & \guide{0.000 $\pm$ 0.000} & --    \\
+    + photometric                    & 0.780 $\pm$ 0.028 & 0.793 \\
+    + photometric + sky correction   & 0.786 $\pm$ 0.022 & 0.796 \\
+    + photometric + sky correction, TTA8 & 0.793 $\pm$ 0.022 & -- \\
 \end{results}
 
 % ---------------------------------------------------------
@@ -199,7 +199,7 @@ experiment.
 % DRAFT: gray numbers are placeholders, to fill from
 % notebooks/shared/05_E03_backbone_families.ipynb after the Mufasa run.
 % Check every claim marked (VERIFY) against the outputs.
-With the photometric recipe fixed, we asked whether a different network would
+With the photometric recipe and sky correction fixed, we asked whether a different network would
 do better. We trained seven ImageNet-pretrained networks from four families
 with exactly the setup of E02, so that only the network changes: two larger
 EfficientNets (B2, B3), three variants of ResNet-50 (plain, with grouped
@@ -217,7 +217,7 @@ its best member (VERIFY). We therefore build all later solutions as ensembles
 of different families rather than as a single larger network.
 
 \begin{results}
-    EfficientNet-B0 (E02, TTA8)            & \guide{0.000 $\pm$ 0.000} & --    \\
+    EfficientNet-B0 (E02, TTA8)            & 0.793 $\pm$ 0.022 & --    \\
     EfficientNet-B2 / B3                   & \guide{0.000 / 0.000}     & --    \\
     ResNet-50 / ResNeXt-50 / WRN-50-2      & \guide{0.000 / 0.000 / 0.000} & -- \\
     DenseNet-121                           & \guide{0.000 $\pm$ 0.000} & --    \\
