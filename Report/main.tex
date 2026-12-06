@@ -32,18 +32,23 @@ characteristics.}
 \label{sec:preprocessing}
 % =========================================================
 \textbf{Cleanup}
+\guide{Briefly describe any data cleaning and pre-processing steps shared
+by the experiments (e.g., removing invalid samples, resizing,
+normalization). This section is optional: if no pre-processing is needed,
+it may be omitted. Report experiment-specific changes in
+Section~\ref{sec:log}.}
 
-First, we verified that all 19,064 PNG files matched their CSV IDs  and had distinct pixel hashes. Next, We removed 332 training images containing pasted alien faces by flagging images with more than 6.2\% of their pixels in a pale-yellow RGB range and visually inspecting examples around the cutoff. We also removed one near-blank training frame with a grayscale intensity standard deviation below 5 on the 0–255 scale.
+First, we verified that all 19,064 PNG files matched their CSV IDs and had distinct pixel hashes. Next, We removed 332 training images containing pasted alien faces by flagging images with more than 6.2\% of their pixels in a pale-yellow RGB range and visually inspecting examples around the cutoff. We also removed one near-blank training frame with a grayscale intensity standard deviation below 5 on the 0–255 scale.
 
 Then, to identify altered copies, we matched background stars, whose positions can remain recognizable after changes in brightness or noise. We subtracted two versions of each image smoothed at different Gaussian scales to highlight the stars, masked the central galaxy, and compared the remaining patterns using cosine similarity. We linked pairs with similarity above 0.70 and flagged the brighter view as a candidate copy when its sky was more than 10 intensity units brighter. Comparing the labels revealed 995 copies with swaps between Gnocchi and Ravioli or between the two Fusilli classes. The remaining copy had an ambiguous match. We removed all 996 altered copies and six original views from three pairs with conflicting labels. We also found four pairs of Gemelli images showing slightly shifted crops of the same sky field. Both images in each pair had the same label, so we retained all eight.
 
 After cleaning, 2,993 of the 4,328 labelled images remained. The class imbalance persisted, with 445 Gnocchi images and only 56 Penne images.
 
 \textbf{Augmentation}
-\textbf{KEEP PARAGRAPH OR TABLE BUT I SAY TABLE}
-We designed a test-calibrated augmentation recipe (A1) based on differences in appearance between the training and test images. For each training image, we sampled a rotation in multiples of \(90^\circ\) and varied brightness, contrast, and saturation. Horizontal flips, mild zoom, and per-channel colour scaling were each applied with 50\% probability. Mild zoom used a random square crop resized to \(256 \times 256\) pixels to vary the galaxy’s apparent size and position. Colour scaling varied the red, green, and blue channels separately to reproduce green or magenta tints. We also used sky brightness offsets, hue shifts, Gaussian blur, and Gaussian noise, with application probabilities ranging from 25\% to 35\%. Blur was included because 29\% of test images scored below the first percentile of the cleaned training set on the Laplacian-based fine-detail measure.
+\guide{\textbf{KEEP PARAGRAPH OR TABLE BUT I SAY TABLE}}
+We designed a test-calibrated augmentation recipe (A1) based on differences in appearance between the training and test images. For each training image, we sampled a rotation in multiples of \(90^\circ\) and varied brightness, contrast, and saturation. Horizontal flips, mild zoom, and per-channel color scaling were each applied with 50\% probability. Mild zoom used a random square crop resized to \(256 \times 256\) pixels to vary the galaxy’s apparent size and position. Color scaling varied the red, green, and blue channels separately to reproduce green or magenta tints. We also used sky brightness offsets, hue shifts, Gaussian blur, and Gaussian noise, with application probabilities ranging from 25\% to 35\%. Blur was included because 29\% of test images scored below the first percentile of the cleaned training set on the Laplacian-based fine-detail measure.
 
-\textbf{SECOND OPTION TABLE}
+\guide{\textbf{SECOND OPTION TABLE}
 
 We designed a test-calibrated augmentation recipe (A1) based on differences in appearance between the training and test images and the variations we wanted the model to handle. The table below describes each step in the order it is applied.
 
@@ -95,7 +100,7 @@ We designed a test-calibrated augmentation recipe (A1) based on differences in a
         & Lets this model classify galaxies using shape and intensity. \\
     \bottomrule
 \end{tabularx}
-\end{center}
+\end{center}}
 
 After these steps, each image is normalized with the ImageNet
 channel means and standard deviations, since the pretrained weights expect
@@ -104,11 +109,6 @@ image from \(256 \times 256\) to \(384 \times 384\) pixels with bilinear
 interpolation. This adds no new information, but because our CNNs reduce
 spatial resolution by a factor of 32 in each dimension, upsampling increases the final feature map from \(8 \times 8\) to \(12 \times 12\). The larger feature map gives the model more room to represent fine structures that help distinguish similar-looking galaxy classes.
 
-\guide{Briefly describe any data cleaning and pre-processing steps shared
-by the experiments (e.g., removing invalid samples, resizing,
-normalization). This section is optional: if no pre-processing is needed,
-it may be omitted. Report experiment-specific changes in
-Section~\ref{sec:log}.}
 
 % =========================================================
 \section{Experiments Log}
