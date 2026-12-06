@@ -255,13 +255,27 @@ validated later with frozen BN on five folds.
 \subsection{E05: Test-Calibrated Augmentation and Grayscale Input (Folds 0--1)}
 \label{exp:e05}
 % ---------------------------------------------------------
-Keeping the E04 recipe on ResNeXt-50 (folds 0--1, 256 px, TTA8), we introduced a harsher validation view matching the measured test-set rates of colour casts, darker skies and blur, and tested the A1 augmentation recipe of Section~\ref{sec:preprocessing}, Mixup (\(\alpha=0.3\)) and a three-channel grayscale input. Switching from \texttt{photometric} (A0) to A1 raised shifted weighted F1 from 0.834 to 0.843 and harsh F1 by \(+1.5\) pp (0.847 vs.\ 0.831), while also improving clean F1 (0.854 vs.\ 0.841). Mixup dropped harsh F1 by 0.9 pp (0.822) because overlaying two galaxies mimics Spaghetti alla rinfusa and Gemelli, and combining it with A1 still trailed A1 alone (0.842 harsh), so we discarded it. The grayscale model lost almost nothing under the harsh shift (0.835 clean to 0.834 harsh), and a 50/50 RGB + grayscale blend reached 0.853 shifted (0.848 harsh), motivating the grayscale EfficientNetV2-M twin in our final ensemble.
+Keeping the E04 recipe on ResNeXt-50 (folds 0--1, 256 px, TTA8), we introduced
+a harsher validation view matching the measured test-set rates of colour casts,
+darker skies and blur, and tested replacing \texttt{photometric\_sky} (A0) with
+the A1 augmentation recipe of Section~\ref{sec:preprocessing} (random sky
+offsets instead of fixed border clipping), Mixup (\(\alpha=0.3\)) and a
+three-channel grayscale input. Switching from A0 to A1 raised shifted weighted
+F1 from 0.826 to 0.849 (\(+2.2\) pp), harsh F1 from 0.827 to 0.844 (\(+1.7\)
+pp) and clean F1 from 0.841 to 0.857, lifting Spaghetti alla rinfusa from 0.468
+to 0.526. Adding Mixup on top of A1 dropped shifted F1 to 0.835 and harsh F1 by
+1.2 pp (0.832, Spaghetti \(-9.6\) pp) because overlaying two galaxies mimics
+Spaghetti alla rinfusa and Gemelli, so we discarded Mixup. The grayscale model
+showed no drop between clean (0.819) and harsh validation (0.822), and blending
+it 50/50 with A0 gained \(+1.5\) pp shifted (0.841; A1+Mixup + grayscale gained
+\(+1.1\) pp harsh to 0.844), motivating a grayscale EfficientNetV2-M twin
+(without Mixup) in our final ensemble.
 
 \begin{results}
-    A0: shared \texttt{photometric} (E04 recipe)     & 0.834 & -- \\
-    A1: test-calibrated augmentation (harsh +1.5 pp) & 0.843 & -- \\
-    A2: A0 + Mixup (harsh \(-0.9\) pp)               & 0.832 & -- \\
-    50/50 blend (A0 RGB + A4 grayscale)              & 0.853 & -- \\
+    A0: shared \texttt{photometric\_sky} (E04 recipe) & 0.826 & -- \\
+    A1: test-calibrated augmentation (harsh +1.7 pp)  & 0.849 & -- \\
+    A3: A1 + Mixup (harsh \(-1.2\) pp vs.\ A1)        & 0.835 & -- \\
+    50/50 blend (A0 RGB + A4 grayscale)               & 0.841 & -- \\
 \end{results}
 
 % ---------------------------------------------------------
