@@ -140,7 +140,7 @@ EfficientNetV2-M on grayscale, ResNeXt-101 on RGB) are trained on the labelled i
 \subsection{E01: Baseline}
 \label{exp:e01}
 % ---------------------------------------------------------
-To obtain a reference score, we fine-tuned an ImageNet-pretrained EfficientNet-B0
+To obtain a reference score, we fine-tuned an ImageNet-pretrained EfficientNet-B0~\cite{tan2019efficientnet}
 on each of the five folds at the native \(256 \times 256\) resolution, with only
 rotations in \(90^\circ\) steps and flips as augmentation. The test
 prediction averages the five fold models. The baseline reached a weighted F1 of
@@ -200,8 +200,9 @@ With the photometric recipe and sky correction fixed, we asked whether a differe
 do better. We trained seven ImageNet-pretrained networks from four families
 with exactly the setup of E02, so that only the network changes: two larger
 EfficientNets (B2, B3), three variants of ResNet-50 (plain, with grouped
-convolutions in ResNeXt-50, and twice as wide in Wide ResNet-50-2),
-DenseNet-121 and ConvNeXt-Tiny. From this experiment on, all scores average
+convolutions in ResNeXt-50~\cite{xie2017resnext}, and twice as wide in Wide
+ResNet-50-2~\cite{zagoruyko2016wide}), DenseNet-121~\cite{huang2017densenet}
+and ConvNeXt-Tiny~\cite{liu2022convnext}. From this experiment on, all scores average
 the predictions over the 8 rotations and reflections of each image (TTA8).
 Scaling EfficientNet helped little: B2 gained 0.011 over B0 and B3 only 0.002
 more. The three ResNets and DenseNet-121 all reached 0.806--0.810, whatever
