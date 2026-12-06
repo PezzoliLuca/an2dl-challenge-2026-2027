@@ -20,7 +20,7 @@
 \section{Dataset Description}
 \label{sec:dataset}
 % =========================================================
-The task is ten-class classification of $256 \times 256$ RGB galaxy images, scored by weighted F1, with 4,328 labelled training and 14,736 test images. The training set is imbalanced (744 Gnocchi vs.\ 83 Penne) and contains corrupted images. The test set is shifted: 18\% of test images have green or magenta casts, 15\% a darker sky and 29\% less fine detail than the training set. This motivated cleaning and photometric augmentation.
+Ten-class classification of $256 \times 256$ RGB galaxy images, scored by weighted F1, with 4,328 training and 14,736 test images. The training set is imbalanced (744 Gnocchi vs.\ 83 Penne) and has corrupted images. The test set is shifted: 18\% of its images have green or magenta casts, 15\% a darker sky and 29\% less fine detail, which motivated cleaning and photometric augmentation.
 
 \guide{Describe the dataset in no more than five lines of text in the
 compiled report. Include only the essential information: task, dataset
@@ -304,17 +304,17 @@ threshold, which mostly selected easy classes, pseudo-labels were assigned
 per class in proportion to the training class frequencies, most confident
 first. In Stage B, the same three networks were retrained on the labelled
 images plus an equal number of pseudo-labelled ones. Each network gained 1.1
-to 1.6 pp and the ensemble
-reached 0.860. With 8 trained models instead of 13, a single round and no
-post-hoc bias, it matches the E06 chain on the leaderboard (0.8727 against
-0.8729), so we adopted it. A second round, with the Stage-B ensemble as teacher, did not improve the
-networks and made them agree more often, which reduces what the ensemble can
-correct, so we stopped at one round.
+to 1.6 pp and the ensemble reached 0.860. With 8 trained models instead of
+13, a single round and no post-hoc bias, it matches the E06 chain offline
+(0.860 for both without bias) and on the leaderboard (0.8727 against 0.8729),
+so we adopted it. A second round, with the Stage-B ensemble as teacher, did
+not improve the networks and made them agree more often, which reduces what
+the ensemble can correct, so we stopped at one round.
 
 \begin{results}
-    Stage A: 3 CNNs, no pseudo-labels                 & 0.852 $\pm$ \guide{0.000} & --     \\
-    E06 chain: 13 models trained, 2 rounds, bias      & 0.865                     & 0.8729 \\
-    Stage B: 3 CNNs, class-balanced pseudo-labels     & 0.860 $\pm$ \guide{0.000} & 0.8727 \\
+    Stage A: 3 CNNs, no pseudo-labels                 & 0.852 $\pm$ 0.013 & --     \\
+    E06 chain: 13 models trained, 2 rounds, bias      & 0.865             & 0.8729 \\
+    Stage B: 3 CNNs, class-balanced pseudo-labels     & 0.860 $\pm$ 0.011 & 0.8727 \\
 \end{results}
 
 % ---------------------------------------------------------
@@ -336,10 +336,10 @@ improved only three folds and failed our rule. B4 (0.8778) is our main
 submission and B3 (0.8754), without DINOv2, the robust alternative.
 
 \begin{results}
-    Stage B (E07): 3 CNNs, TTA8               & 0.860 $\pm$ \guide{0.000} & 0.8727 \\
-    B3: 3 CNNs, TTA16                         & 0.861 $\pm$ \guide{0.000} & 0.8754 \\
-    B3swap: DINOv2 instead of ResNeXt-101     & 0.868                     & --     \\
-    B4: 3 CNNs + DINOv2, TTA16                & 0.867 $\pm$ \guide{0.000} & 0.8778 \\
+    Stage B (E07): 3 CNNs, TTA8               & 0.860 $\pm$ 0.011 & 0.8727 \\
+    B3: 3 CNNs, TTA16                         & 0.861 $\pm$ 0.008 & 0.8754 \\
+    B3swap: DINOv2 instead of ResNeXt-101     & 0.868             & --     \\
+    B4: 3 CNNs + DINOv2, TTA16                & 0.867 $\pm$ 0.006 & 0.8778 \\
 \end{results}
 
 \guide{At the end of the log, briefly compare the experiments: which
@@ -365,9 +365,9 @@ All four team members independently explored the dataset and contributed to the 
 \guide{One line per member, listing experiments and other
 activities. Example:}
 
-\textbf{Luca Surname1}: data analysis, pre-processing study, E01.\\
-\textbf{Diana Surname2}: validation protocol, E02, final ensemble.\\
-\textbf{Alex Surname3}: augmentation study, E03, report writing.\\
+\textbf{Luca Pezzoli}: data analysis, pre-processing study, E01.\\
+\textbf{Diana Bonalumi}: validation protocol, E02, final ensemble.\\
+\textbf{Alex Hathaway}: augmentation study, E03, report writing.\\
 \textbf{Asli Pektekin}: hyperparameter tuning, E04, final report revision.
 
 \section{Use of AI and External Tools (mandatory)}
@@ -375,6 +375,7 @@ activities. Example:}
 and what it was used for, or write ``None''. Example: ``We used Claude
 Opus 5.5 to debug the data loader and to edit the language of Sections 1
 and 3, and GitHub Copilot for code completion in the training scripts.''}
+We used Claude Opus 5.5 (Anthropic), through Claude Code in VS Code, to write and debug parts of the notebook code, to draft and edit the explanatory text and comments of the notebooks and to edit the language of the report and draft its sections from the outputs of our executed notebooks. We checked every AI suggestion against the course material and the notebook outputs.
 
 \section{Additional Material (optional)}
 \guide{Optional supporting material, e.g., learning curves, confusion
