@@ -117,9 +117,9 @@ spatial resolution by a factor of 32 in each dimension, upsampling increases the
 \guide{FINAL SUBMISSION HERE !}
 \guide{Briefly introduce the final submission, the evaluation protocol,
 and the training choices shared by all experiments.}
-Our final solution is a single round of pseudo-labelling on the test set.
+Our final delivered solution is a single round of pseudo-labelling on the test set combined with a five-model ensemble (\textbf{B5}).
 In Stage A, three ImageNet-pretrained CNNs (ConvNeXt-Base on RGB,
-EfficientNetV2-M on grayscale, ResNeXt-101 on RGB) are trained on the labelled images of each fold at \(384 \times 384\) with test-calibrated augmentation. For each fold, their averaged predictions select class-balanced pseudo-labels among the test images, using only models that never saw that fold. In Stage B, the same three networks, plus a DINOv2 ViT-L/14, are retrained on the labelled images together with these pseudo-labels. Each test image is predicted under 16 views (8 rotations and flips, repeated after a \(45^\circ\) rotation), and the members' probabilities are averaged with equal weights. We selected two submissions: the four-model ensemble which was just explained (shifted OOF weighted F1 0.867, public score 0.8778) and a three-CNN ensemble (0.861, 0.8754), which does not include DINOv2. The experiments below trace how we reached this pipeline from a single EfficientNet-B0 (E01); E07 and E08 describe its final steps.
+EfficientNetV2-M on grayscale, ResNeXt-101 on RGB) were trained on the labelled images of each fold at \(384 \times 384\) with test-calibrated augmentation. For each fold, their averaged predictions selected class-balanced pseudo-labels among the test images, using only models that never saw that fold. In Stage B, the same three CNNs, plus two vision-transformer foundation models---DINOv2 ViT-L/14 (at \(384 \times 384\)) and EVA-02-L/14 (at its native \(448 \times 448\) resolution)---were trained on the labelled images together with these pseudo-labels. Each test image was predicted under 16 views (8 rotations and flips, repeated after a \(45^\circ\) rotation), and the five members' probabilities were averaged with equal weights. We selected two final submissions: the five-model \textbf{B5} ensemble just described as our final delivered model (shifted OOF weighted F1 0.871, public score 0.8801) and the four-model \textbf{B4} ensemble without EVA-02-L (0.867, 0.8778) as our conservative backup. The experiments below trace how we reached this pipeline from a single EfficientNet-B0 (E01); E07--E09 describe its final steps.
 % Optional: delete this table if you describe the setup in prose.
 \begin{center}
 \small
@@ -311,7 +311,7 @@ the ensemble can correct, so we stopped at one round.
 \end{results}
 
 % ---------------------------------------------------------
-\subsection{E08: 16-View TTA and DINOv2 (Final Ensembles)}
+\subsection{E08: 16-View TTA and DINOv2}
 \label{exp:e08}
 % ---------------------------------------------------------
 After E07, the three Stage-B CNNs had learned from the same pseudo-labels and
@@ -325,14 +325,46 @@ views rotated by \(45^\circ\) (TTA16), which raised the public score to
 ViT-L/14, a self-supervised vision transformer, in Stage B with the same
 teacher and pseudo-labels. Added with equal weight (B4), it improved shifted
 validation by 0.55 pp on all five folds, while replacing ResNeXt-101 with it
-improved only three folds and failed our rule. B4 (0.8778) is our main
-submission and B3 (0.8754), without DINOv2, the robust alternative.
+improved only three folds and failed our rule. B4 (0.867 shifted OOF, public LB
+0.8778) became our new reference ensemble for E09 and our conservative second
+submission.
 
 \begin{results}
     Stage B (E07): 3 CNNs, TTA8               & 0.860 $\pm$ 0.011 & 0.8727 \\
     B3: 3 CNNs, TTA16                         & 0.861 $\pm$ 0.008 & 0.8754 \\
     B3swap: DINOv2 instead of ResNeXt-101     & 0.868             & --     \\
     B4: 3 CNNs + DINOv2, TTA16                & 0.867 $\pm$ 0.006 & 0.8778 \\
+\end{results}
+
+% ---------------------------------------------------------
+\subsection{E09: EVA-02-L as Fifth Ensemble Member (Final Submission)}
+\label{exp:e09}
+% ---------------------------------------------------------
+Because adding a foundation backbone with pre-training distinct from ImageNet-1K
+CNNs produced the largest post-Stage-B gain in E08, we tested adding a second
+foundation paradigm---EVA-02-L/14~\cite{fang2024eva02} (304M parameters,
+Masked Image Modeling pre-training on Merged-38M + ImageNet-22K, RoPE + SwiGLU,
+native \(448 \times 448\) input)---trained in Stage B with the exact frozen
+fold-safe E07 teacher, class-balanced pseudo-labels, A1 augmentation and
+conservative ViT-L discriminative learning rates (\(10^{-5}\), \(2 \times 10^{-5}\),
+\(5 \times 10^{-4}\)), evaluated with 16-view TTA. Standalone, EVA-02-L became
+both our strongest and our most stable single model on shifted validation
+(0.859 weighted F1, fold std 0.007 vs.\ 0.019 for DINOv2), disagreeing with the
+four B4 members on 4.9--7.3\% of the test images. Added to B4 with equal weight
+(1/5 each, without dropping any member or tuning blend weights), the resulting
+five-model ensemble \textbf{B5} passed all five pre-registered OOF adoption
+checks: shifted weighted F1 rose from 0.867 to 0.871 (\(+0.49\) pp, 95\%
+bootstrap CI \([+0.04, +0.94]\) pp, 4/5 folds up), harsh and harsh-v2 both
+improved (\(+0.04\) pp to 0.873 and \(+0.17\) pp to 0.866), and the hardest
+class, Spaghetti alla rinfusa, gained \(+2.98\) pp (0.554 to 0.584). B5 changed
+180 of 14,736 test predictions relative to B4 and reached 0.8801 on the public
+leaderboard (\(+0.23\) pp), so we adopted \textbf{B5 (E09)} as our final
+delivered model.
+
+\begin{results}
+    EVA-02-L/14 RGB (Stage B, TTA16)          & 0.859 $\pm$ 0.007 & --     \\
+    B4: 3 CNNs + DINOv2, TTA16 (E08 ref)      & 0.867 $\pm$ 0.006 & 0.8778 \\
+    \textbf{B5: B4 + EVA-02-L/14, TTA16 (final)} & \textbf{0.871 $\pm$ 0.006} & \textbf{0.8801} \\
 \end{results}
 
 \guide{At the end of the log, briefly compare the experiments: which
