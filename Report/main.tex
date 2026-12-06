@@ -148,9 +148,7 @@ prediction averages the five fold models. The baseline reached a weighted F1 of
 (0.776) lay between the two and closer to the shifted one, so we used the
 shifted score to select models in all later experiments. Errors concentrate on
 Spaghetti alla rinfusa (F1 0.42), Riccioli (0.66) and Penne (0.70), and Riccioli
-absorbs 26\% of the Spaghetti alla rinfusa images. After about ten epochs the
-training loss kept falling while validation F1 stayed flat, which points to
-overfitting on the 2,400 training images of each fold.
+absorbs 26\% of the Spaghetti alla rinfusa images.
 
 \begin{results}
     EfficientNet-B0, rotations and flips & 0.762 $\pm$ 0.021 & 0.776 \\
@@ -173,23 +171,20 @@ To close the gap between clean and shifted validation in E01, we kept the
 model, folds, training and seeds of E01 and changed only the augmentation
 recipe. The photometric recipe adds random brightness, contrast and saturation
 changes, occasional hue shifts and a mild Gaussian blur to every training
-image. A second variant also moves the sky background of every image to a
-common level. Photometric augmentation left the clean score unchanged (0.791)
-but raised the shifted score from 0.762 to 0.780, on 4 of the 5 folds, and
-reduced the clean--shifted gap from 0.033 to 0.011. The largest gains were on
-Fusilli stretti (+0.045 F1) and Spaghetti alla rinfusa (+0.042). The sky
-correction added 0.005 (0.786), or 0.002 with TTA8, and was the only recipe
-above E01 on all five folds. The margin is small compared with the variation
-between folds, but consistent, and the public score ranked the two recipes in
-the same order (0.796 against 0.793), so we continued with it in E03. Averaging the
-predictions over the 8 rotations and reflections of each image (TTA8) added a
-further 0.008 without retraining; we use it in every later experiment.
+image; a second variant also moves the sky background of every image to a
+common level. Photometric augmentation raised the shifted score from 0.762 to
+0.780, on 4 of the 5 folds, and reduced the clean--shifted gap from 0.033 to
+0.011. The sky correction added 0.005 and was the only recipe above E01 on all
+five folds. The margin is small compared with the variation between folds, but
+the public score ranked the two recipes in the same order, so we continued with
+it. Averaging the predictions over the 8 rotations and reflections of each
+image (TTA8) added a further 0.008 without retraining; we use it in every later
+experiment.
 
 \begin{results}
-    E01 (rotations and flips)        & 0.762 $\pm$ 0.021 & 0.776 \\
-    + photometric                    & 0.780 $\pm$ 0.028 & 0.793 \\
-    + photometric + sky correction   & 0.786 $\pm$ 0.022 & 0.796 \\
-    + photometric + sky correction, TTA8 & 0.793 $\pm$ 0.022 & -- \\
+    Photometric                          & 0.780 $\pm$ 0.028 & 0.793 \\
+    Photometric + sky correction         & 0.786 $\pm$ 0.022 & 0.796 \\
+    Photometric + sky correction, TTA8   & 0.793 $\pm$ 0.022 & -- \\
 \end{results}
 
 % ---------------------------------------------------------
@@ -202,8 +197,7 @@ with exactly the setup of E02, so that only the network changes: two larger
 EfficientNets (B2, B3), three variants of ResNet-50 (plain, with grouped
 convolutions in ResNeXt-50~\cite{xie2017resnext}, and twice as wide in Wide
 ResNet-50-2~\cite{zagoruyko2016wide}), DenseNet-121~\cite{huang2017densenet}
-and ConvNeXt-Tiny~\cite{liu2022convnext}. From this experiment on, all scores average
-the predictions over the 8 rotations and reflections of each image (TTA8).
+and ConvNeXt-Tiny~\cite{liu2022convnext}.
 Scaling EfficientNet helped little: B2 gained 0.011 over B0 and B3 only 0.002
 more. The three ResNets and DenseNet-121 all reached 0.806--0.810, whatever
 their size (7 to 67 M parameters). ConvNeXt-Tiny was the best single network
@@ -216,10 +210,8 @@ submissions in the same order. We therefore build all later solutions as
 ensembles of different families rather than as a single larger network.
 
 \begin{results}
-    EfficientNet-B0 (E02, TTA8)            & 0.793 $\pm$ 0.022 & --    \\
     EfficientNet-B2 / B3                   & 0.804 / 0.806     & --    \\
-    ResNet-50 / ResNeXt-50 / WRN-50-2      & 0.806 / 0.810 / 0.806 & -- \\
-    DenseNet-121                           & 0.806 $\pm$ 0.013 & --    \\
+    ResNet-50, ResNeXt-50, WRN-50-2, DenseNet-121 & 0.806--0.810 & -- \\
     ConvNeXt-Tiny                          & 0.824 $\pm$ 0.008 & 0.820 \\
     Ensemble: ResNet family (3)            & 0.828 $\pm$ 0.014 & 0.827 \\
     Ensemble: one per family (4)           & 0.835 $\pm$ 0.014 & 0.833 \\
