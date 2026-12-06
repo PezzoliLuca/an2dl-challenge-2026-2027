@@ -196,9 +196,6 @@ further 0.008 without retraining; we use it in every later experiment.
 \subsection{E03: Backbone Families}
 \label{exp:e03}
 % ---------------------------------------------------------
-% DRAFT: gray numbers are placeholders, to fill from
-% notebooks/shared/05_E03_backbone_families.ipynb after the Mufasa run.
-% Check every claim marked (VERIFY) against the outputs.
 With the photometric recipe and sky correction fixed, we asked whether a different network would
 do better. We trained seven ImageNet-pretrained networks from four families
 with exactly the setup of E02, so that only the network changes: two larger
@@ -206,24 +203,25 @@ EfficientNets (B2, B3), three variants of ResNet-50 (plain, with grouped
 convolutions in ResNeXt-50, and twice as wide in Wide ResNet-50-2),
 DenseNet-121 and ConvNeXt-Tiny. From this experiment on, all scores average
 the predictions over the 8 rotations and reflections of each image (TTA8).
-Scaling EfficientNet helped little: B2 gained \guide{0.0xx} over B0 and B3
-added nothing on top of B2 (VERIFY). Other families did better:
-\guide{ConvNeXt-Tiny} was the best single network (\guide{0.xxx}, \guide{x}/5
-folds above B0) (VERIFY). More importantly, networks from different families
-disagreed on \guide{x--y\%} of the test images, against \guide{z\%} within the
-same family (VERIFY), so their errors only partly overlap. An equal-weight
-average of one network per family reached \guide{0.xxx}, \guide{0.0xx} above
-its best member (VERIFY). We therefore build all later solutions as ensembles
-of different families rather than as a single larger network.
+Scaling EfficientNet helped little: B2 gained 0.011 over B0 and B3 only 0.002
+more. The three ResNets and DenseNet-121 all reached 0.806--0.810, whatever
+their size (7 to 67 M parameters). ConvNeXt-Tiny was the best single network
+(0.824, above B0 on all five folds). Any two networks predicted a different
+class for 10--14\% of the test images, so their errors only partly overlap:
+averaging the three ResNets gave 0.828, above each of them on all five folds,
+and one network per family (B3, ResNeXt-50, DenseNet-121, ConvNeXt-Tiny)
+reached 0.835, 0.011 above ConvNeXt-Tiny. The public scores ranked the three
+submissions in the same order. We therefore build all later solutions as
+ensembles of different families rather than as a single larger network.
 
 \begin{results}
     EfficientNet-B0 (E02, TTA8)            & 0.793 $\pm$ 0.022 & --    \\
-    EfficientNet-B2 / B3                   & \guide{0.000 / 0.000}     & --    \\
-    ResNet-50 / ResNeXt-50 / WRN-50-2      & \guide{0.000 / 0.000 / 0.000} & -- \\
-    DenseNet-121                           & \guide{0.000 $\pm$ 0.000} & --    \\
-    ConvNeXt-Tiny                          & \guide{0.000 $\pm$ 0.000} & \guide{0.000} \\
-    Ensemble: ResNet family (3)            & \guide{0.000 $\pm$ 0.000} & \guide{0.000} \\
-    Ensemble: one per family (4)           & \guide{0.000 $\pm$ 0.000} & \guide{0.000} \\
+    EfficientNet-B2 / B3                   & 0.804 / 0.806     & --    \\
+    ResNet-50 / ResNeXt-50 / WRN-50-2      & 0.806 / 0.810 / 0.806 & -- \\
+    DenseNet-121                           & 0.806 $\pm$ 0.013 & --    \\
+    ConvNeXt-Tiny                          & 0.824 $\pm$ 0.008 & 0.820 \\
+    Ensemble: ResNet family (3)            & 0.828 $\pm$ 0.014 & 0.827 \\
+    Ensemble: one per family (4)           & 0.835 $\pm$ 0.014 & 0.833 \\
 \end{results}
 % ---------------------------------------------------------
 \subsection{E04: Fine-Tuning Recipe and Resolution (Folds 0--1)}
