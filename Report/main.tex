@@ -176,19 +176,18 @@ leaderboard, so we adopted it.
 \subsection{E08--E09: 16-View TTA and Vision Transformers (Final Submission)}
 \label{exp:e08}
 % ---------------------------------------------------------
-As the Stage-B CNNs agreed more often, we looked for gains at inference and
-from different members. On rotated and channel-permuted validation images, a
-new augmentation recipe could gain at most 0.16 pp, so we only added the
-views rotated by \(45^\circ\) to TTA (TTA16). We then trained in Stage B, with
-lower learning rates, two vision transformers~\cite{dosovitskiy2021vit} pretrained differently from our
-CNNs: DINOv2 ViT-L/14 (\(392 \times 392\)) and
-EVA-02-L/14~\cite{fang2024eva02} (\(448 \times 448\)). Adding DINOv2 (B4)
-improved shifted F1 on all five folds, while replacing ResNeXt-101 with it
-improved only three and failed our adoption rule. EVA-02-L was our strongest
-and most stable single model; added with equal weight (B5), it passed every
-check (shifted \(+0.49\) pp on 4 of 5 folds, 95\% CI \([+0.04, +0.94]\);
-Spaghetti alla rinfusa \(+3.0\) pp), so B5 is our final submission and B4 our
-backup.
+As the Stage-B CNNs agreed more often, we sought gains at inference and from
+new members. On rotated and channel-permuted images, a new augmentation recipe
+could gain at most 0.16 pp, so we instead added \(45^\circ\)-rotated views to
+TTA (TTA16). We then trained in Stage B (lower learning rates) two vision
+transformers~\cite{dosovitskiy2021vit} with distinct pretraining: DINOv2
+ViT-L/14 (\(392 \times 392\)) and EVA-02-L/14~\cite{fang2024eva02}
+(\(448 \times 448\)). Adding DINOv2 (B4) improved shifted F1 on 5/5 folds,
+whereas replacing ResNeXt-101 failed our fold rule (3/5). EVA-02-L was our
+strongest, most stable single model; added equally (B5), it passed every check
+(shifted \(+0.49\) pp, 4/5 folds, 95\% CI \([+0.04, +0.94]\); Spaghetti
+\(+3.0\) pp), making B5 our final submission and B4 our backup. Grad-CAM and
+attention maps confirm all five focus on the galaxy (Appendix~\ref{app:gradcam}).
 
 \begin{results}
     B3: 3 CNNs, TTA16                            & 0.861 $\pm$ 0.008 & 0.8754 \\
@@ -286,6 +285,31 @@ Main properties of the dataset as provided, measured in the data exploration not
     \bottomrule
 \end{tabularx}
 \end{table}
+
+\clearpage
+\subsection{Saliency Analysis of B5 (Grad-CAM and Attention)}
+\label{app:gradcam}
+To verify that the final five-model ensemble (\textbf{B5}) relies on galaxy
+morphology rather than sky-background artefacts, we inspected fold-0 validation
+images with Grad-CAM (three CNNs and EVA-02-L) and last-block \texttt{[CLS]}
+attention (DINOv2). Across the top four correct examples in
+Figure~\ref{fig:gradcam}, all five members concentrate on the galaxy: the CNNs
+highlight compact core, bar and disc regions, DINOv2 traces the outer arms and
+outline, and EVA-02-L attends to the galaxy envelope and arms with broader
+patch-level activation. On the three most confident hard-class errors (bottom
+rows), all five models still attend to the galaxy and agree on the wrong class
+with $p = 0.91$--$0.98$, pointing to visual ambiguity between neighbouring
+morphological classes rather than background shortcuts.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.68\textheight,keepaspectratio]{fig_gradcam_B5.jpg}
+\caption{Fold-0 saliency maps of the five \textbf{B5} members (Grad-CAM for the
+three CNNs and EVA-02-L; last-block \texttt{[CLS]} attention for DINOv2) on
+four correctly classified hard-class examples (top) and three most confident
+hard-class errors (bottom).}
+\label{fig:gradcam}
+\end{figure}
 
 
 \end{document}
