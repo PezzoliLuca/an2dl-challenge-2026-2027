@@ -46,8 +46,8 @@ and removed all six images. Each image is normalized with the channel statistics
 \label{sec:log}
 % =========================================================
 Our final submission (\textbf{B5}, public score 0.8801) averages five models
-with equal weights: three CNNs (ConvNeXt-Base RGB, EfficientNetV2-M
-grayscale, ResNeXt-101 RGB) and two vision transformers (DINOv2 ViT-L/14,
+with equal weights: three CNNs (ConvNeXt-Base RGB, EfficientNetV2-M~\cite{tan2021efficientnetv2}
+grayscale, ResNeXt-101 RGB) and two vision transformers (DINOv2 ViT-L/14~\cite{oquab2024dinov2},
 EVA-02-L/14), all trained on the labelled images plus class-balanced
 pseudo-labels of the test set, and predicted under 16 rotated and flipped
 views. The four-model \textbf{B4} without EVA-02-L (0.8778) is our second
@@ -98,7 +98,7 @@ so we kept the latter.
 % ---------------------------------------------------------
 With the photometric recipe and sky correction fixed, we asked whether a different network would
 do better. We trained seven ImageNet-pretrained networks from four families
-with exactly the setup of E02: two larger EfficientNets (B2, B3), three variants of ResNet-50 (plain, with grouped convolutions in ResNeXt-50~\cite{xie2017resnext}, and twice as wide in Wide ResNet-50 2~\cite{zagoruyko2016wide}), DenseNet-121~\cite{huang2017densenet}
+with exactly the setup of E02: two larger EfficientNets (B2, B3), three variants of ResNet-50~\cite{he2016resnet} (plain, with grouped convolutions in ResNeXt-50~\cite{xie2017resnext}, and twice as wide in Wide ResNet-50 2~\cite{zagoruyko2016wide}), DenseNet-121~\cite{huang2017densenet}
 and ConvNeXt-Tiny~\cite{liu2022convnext}.
 Larger EfficientNets helped only slightly, the three ResNets and DenseNet-121
 scored similarly regardless of their size, and ConvNeXt-Tiny was the best
@@ -118,7 +118,7 @@ individual members, both offline and on the public leaderboard.
 % ---------------------------------------------------------
 Before running all five folds, we tested training choices on a single
 network (ResNeXt-50) using only folds 0--1. The biggest improvement came from
-a more careful fine-tuning recipe: AdamW with a learning rate that slowly
+a more careful fine-tuning recipe: AdamW~\cite{loshchilov2019adamw} with a learning rate that slowly
 decreases (cosine decay), mild label smoothing (0.05), and smaller learning
 rates for the early pretrained layers than for the new ones. It also raised
 Spaghetti alla rinfusa from 0.425 to 0.515, so it became the default for all
@@ -148,7 +148,7 @@ ensemble includes a grayscale EfficientNetV2-M.
 \subsection{E06--E07: Pseudo-Labelling}
 \label{exp:e06}
 % ---------------------------------------------------------
-We then learned from the test images themselves. In E06, for each fold, a
+We then learned from the test images themselves~\cite{lee2013pseudo}. In E06, for each fold, a
 DenseNet-121 trained without that fold labelled the test images (confidence
 at least 0.90), and a second DenseNet-121 was trained at \(384 \times 384\) on
 equal numbers of labelled and pseudo-labelled images, gaining on all five
@@ -180,7 +180,7 @@ As the Stage-B CNNs agreed more often, we looked for gains at inference and
 from different members. On rotated and channel-permuted validation images, a
 new augmentation recipe could gain at most 0.16 pp, so we only added the
 views rotated by \(45^\circ\) to TTA (TTA16). We then trained in Stage B, with
-lower learning rates, two vision transformers pretrained differently from our
+lower learning rates, two vision transformers~\cite{dosovitskiy2021vit} pretrained differently from our
 CNNs: DINOv2 ViT-L/14 (\(392 \times 392\)) and
 EVA-02-L/14~\cite{fang2024eva02} (\(448 \times 448\)). Adding DINOv2 (B4)
 improved shifted F1 on all five folds, while replacing ResNeXt-101 with it
@@ -206,8 +206,7 @@ change and stayed slightly above our shifted estimate, so the shifted view
 was a reliable, mildly pessimistic guide. Spaghetti alla rinfusa remains the
 hardest class (F1 0.58), each configuration was trained with one seed per
 fold, and the last gain of B5 is close to the noise of the public
-leaderboard. Soft pseudo-labels and more seeds per fold are promising
-changes we did not test.
+leaderboard. Soft pseudo-labels and more seeds remain untested.
 
 \mainbodyend % Marks the end of the page-limited main body. Do not remove.
 
