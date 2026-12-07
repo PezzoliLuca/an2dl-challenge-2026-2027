@@ -37,27 +37,9 @@ normalization). This section is optional: if no pre-processing is needed,
 it may be omitted. Report experiment-specific changes in
 Section~\ref{sec:log}.}
 
-We removed 1,335 of the 4,328 training images, keeping 2,993 (Table~\ref{tab:cleaning}). Alien faces and the blank frame were found with simple pixel statistics. The largest group were 996 altered copies: images of a galaxy already in the training set, with a brighter sky and a label swapped to a similar class (Gnocchi and Ravioli or Fusilli con la sbarra and Fusilli stretti). Since the same galaxy appeared under two labels, we kept the original and removed the altered copy. We recognized copies by the background stars around the galaxy,
+We removed 1,335 of the 4,328 training images, keeping 2,993 (Appendix~\ref{app:cleaning}). Alien faces and the blank frame were found with simple pixel statistics. The largest group were 996 altered copies: images of a galaxy already in the training set, with a brighter sky and a label swapped to a similar class (Gnocchi and Ravioli or Fusilli con la sbarra and Fusilli stretti). Since the same galaxy appeared under two labels, we kept the original and removed the altered copy. We recognized copies by the background stars around the galaxy,
 which stay in the same positions when brightness or noise is changed. The same matching found three pairs of images of the same galaxy with different labels but no brightened view, so we could not tell which label was correct
 and removed all six images. Each image is normalized with the channel statistics used to pretrain its backbone (ImageNet for the CNNs and DINOv2, CLIP for EVA-02); input resolution and augmentation vary between experiments and are reported in Section~\ref{sec:log}.
-
-\begin{table}[h]
-\centering
-\small
-\caption{Changes to the training set during cleaning.}
-\label{tab:cleaning}
-\begin{tabularx}{\linewidth}{@{}lXrr@{}}
-    \toprule
-    \textbf{Step} & \textbf{Detection} & \textbf{Removed} & \textbf{Remaining} \\
-    \midrule
-    Original training set & -- & -- & 4,328 \\
-    Alien faces & Share of pale-yellow pixels above 6.2\% & 332 & 3,996 \\
-    Blank frame & Grey-level standard deviation below 5 & 1 & 3,995 \\
-    Conflicting labels & Same galaxy in two images with different labels & 6 & 3,989 \\
-    Altered copies & Brightened duplicate of another galaxy, labelled with a similar class & 996 & 2,993 \\
-    \bottomrule
-\end{tabularx}
-\end{table}
 
 % =========================================================
 \section{Experiments Log}
@@ -155,58 +137,39 @@ individual members, both offline and on the public leaderboard.
     Ensemble: one per family (4)           & 0.835 $\pm$ 0.014 & 0.833 \\
 \end{results}
 % ---------------------------------------------------------
-\subsection{E04: Fine-Tuning Recipe and Resolution (Folds 0--1)}
+\subsection{E04--E05: Training Recipe and Test-Calibrated Augmentation (Folds 0--1)}
 \label{exp:e04}
 % ---------------------------------------------------------
-To set the training defaults, we ran two-fold ablations (folds 0--1, 1,198
-images, \texttt{photometric\_sky}, TTA8) on ResNeXt-50. Replacing flat Adam
-with AdamW, cosine decay, label smoothing (0.05) and layer-wise learning
-rates raised shifted weighted F1 from 0.817 to 0.841 (clean 0.851, \(+2.4\)
-pp shifted) and lifted Spaghetti alla rinfusa from 0.425 to 0.515. Unfreezing
-batch normalization wiped out that gain, dropping shifted F1 back to 0.817
-(\(-2.4\) pp vs.\ the new recipe, clean 0.814), while gradual unfreezing
-(0.804) and \(224\times 224\) cropping (0.808) scored lower. Separate checks
-showed that BN freezing depends on the architecture (\(+0.5\) pp on
-EfficientNetV2-S, \(-0.8\) pp on DenseNet-121), so we froze BN where helpful.
-Upscaling to \(384\times 384\) was measured on top of unfrozen BN with batch
-size 32: it edged up on clean validation (0.819 vs.\ 0.814) but dropped to
-0.802 shifted due to noisier BN statistics, so \(384\times 384\) was
-validated later with frozen BN on five folds.
+To fix the training defaults before five-fold runs, we ran ablations on
+ResNeXt-50 using folds 0--1 (1,198 images, TTA8). Replacing flat Adam with
+AdamW, cosine decay, label smoothing (0.05) and layer-wise learning rates gave
+the largest gain, lifting Spaghetti alla rinfusa from 0.425 to 0.515.
+Unfreezing batch normalization cancelled it, and gradual unfreezing or
+\(224 \times 224\) crops scored lower; since the effect of frozen BN depended
+on the architecture, we froze it where it helped. Upscaling to
+\(384 \times 384\) with unfrozen BN lowered shifted F1 because the smaller
+batches made the BN statistics noisier, so we validated it later with frozen
+BN. With this recipe, we added a harsh validation view matching the rates of
+colour casts, darker skies and blur measured on the test set, and tested the
+test-calibrated A1 recipe, Mixup and grayscale input. A1 improved clean,
+shifted and harsh F1 and lifted Spaghetti alla rinfusa from 0.468 to 0.526,
+so it replaced \texttt{photometric\_sky}. Mixup hurt, probably because two
+overlaid galaxies resemble Spaghetti alla rinfusa and Gemelli. A grayscale
+model lost nothing from clean to harsh validation and helped when blended
+with an RGB model, which motivated the grayscale EfficientNetV2-M of our
+final ensemble.
 
 \begin{results}
-    ResNeXt-50, Adam flat \(10^{-4}\), BN frozen (256 px, TTA8)  & 0.817 & -- \\
+    Adam, flat \(10^{-4}\), BN frozen                            & 0.817 & -- \\
     AdamW + cosine + label smoothing + layer-wise LRs, BN frozen & 0.841 & -- \\
-    + BN unfrozen                                                & 0.817 & -- \\
-    + \(384\times 384\) upscaling (BN unfrozen, batch 32)        & 0.802 & -- \\
+    \quad + BN unfrozen                                          & 0.817 & -- \\
+    \quad + BN unfrozen, \(384 \times 384\) (batch 32)           & 0.802 & -- \\
+    \midrule
+    A0: \texttt{photometric\_sky} (new recipe)                   & 0.826 & -- \\
+    A1: test-calibrated augmentation                             & 0.849 & -- \\
+    A1 + Mixup                                                   & 0.835 & -- \\
+    A0 RGB + grayscale, 50/50 blend                              & 0.841 & -- \\
 \end{results}
-
-% ---------------------------------------------------------
-\subsection{E05: Test-Calibrated Augmentation and Grayscale Input (Folds 0--1)}
-\label{exp:e05}
-% ---------------------------------------------------------
-Keeping the E04 recipe on ResNeXt-50 (folds 0--1, 256 px, TTA8), we introduced
-a harsher validation view matching the measured test-set rates of colour casts,
-darker skies and blur, and tested replacing \texttt{photometric\_sky} (A0) with
-the A1 augmentation recipe of Section~\ref{sec:preprocessing} (random sky
-offsets instead of fixed border clipping), Mixup (\(\alpha=0.3\)) and a
-three-channel grayscale input. Switching from A0 to A1 raised shifted weighted
-F1 from 0.826 to 0.849 (\(+2.2\) pp), harsh F1 from 0.827 to 0.844 (\(+1.7\)
-pp) and clean F1 from 0.841 to 0.857, lifting Spaghetti alla rinfusa from 0.468
-to 0.526. Adding Mixup on top of A1 dropped shifted F1 to 0.835 and harsh F1 by
-1.2 pp (0.832, Spaghetti \(-9.6\) pp) because overlaying two galaxies mimics
-Spaghetti alla rinfusa and Gemelli, so we discarded Mixup. The grayscale model
-showed no drop between clean (0.819) and harsh validation (0.822), and blending
-it 50/50 with A0 gained \(+1.5\) pp shifted (0.841; A1+Mixup + grayscale gained
-\(+1.1\) pp harsh to 0.844), motivating a grayscale EfficientNetV2-M twin
-(without Mixup) in our final ensemble.
-
-\begin{results}
-    A0: shared \texttt{photometric\_sky} (E04 recipe) & 0.826 & -- \\
-    A1: test-calibrated augmentation (harsh +1.7 pp)  & 0.849 & -- \\
-    A3: A1 + Mixup (harsh \(-1.2\) pp vs.\ A1)        & 0.835 & -- \\
-    50/50 blend (A0 RGB + A4 grayscale)               & 0.841 & -- \\
-\end{results}
-
 % ---------------------------------------------------------
 \subsection{E06: First Pseudo-Labelling Experiments}
 \label{exp:e06}
@@ -378,4 +341,23 @@ Main properties of the dataset as provided, measured in the data exploration not
     \bottomrule
 \end{tabularx}
 \end{center}
+
+\subsection{Pre-processing results}
+\label{app:cleaning}
+\begin{table}[h]
+\centering
+\small
+\caption{Changes to the training set during cleaning.}
+\begin{tabularx}{\linewidth}{@{}lXrr@{}}
+    \toprule
+    \textbf{Step} & \textbf{Detection} & \textbf{Removed} & \textbf{Remaining} \\
+    \midrule
+    Original training set & -- & -- & 4,328 \\
+    Alien faces & Share of pale-yellow pixels above 6.2\% & 332 & 3,996 \\
+    Blank frame & Grey-level standard deviation below 5 & 1 & 3,995 \\
+    Conflicting labels & Same galaxy in two images with different labels & 6 & 3,989 \\
+    Altered copies & Brightened duplicate of another galaxy, labelled with a similar class & 996 & 2,993 \\
+    \bottomrule
+\end{tabularx}
+\end{table}
 \end{document}
