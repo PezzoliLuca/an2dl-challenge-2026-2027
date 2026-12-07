@@ -237,13 +237,13 @@ it 50/50 with A0 gained \(+1.5\) pp shifted (0.841; A1+Mixup + grayscale gained
 % ---------------------------------------------------------
 
 E05 showed that making training images look more like test images improved
-performance, so we tried learning from the test images through pseudo-labelling. For each fold, a DenseNet-121 trained without that fold predicted labels for the test images. Predictions with confidence of at least 0.90 were kept. A second DenseNet-121 was trained on equal numbers of labelled and pseudo-labelled images per epoch, with inputs enlarged from \(256 \times 256\) to \(384 \times 384\). Shifted weighted F1 rose from 0.804 to 0.834. The gain was twice as large on shifted validation as on clean validation, and upscaling in E04 gave no clear benefit.Thus, it suggested pseudo-labelling accounted for much of the gain.
+performance, so we tried learning from the test images through pseudo-labelling. For each fold, a DenseNet-121 trained without that fold predicted labels for the test images. Predictions with confidence of at least 0.90 were kept. A second DenseNet-121 was trained on equal numbers of labelled and pseudo-labelled images per epoch, with inputs enlarged from \(256 \times 256\) to \(384 \times 384\). Shifted weighted F1 rose from 0.807 to 0.830 across all five folds. The gain was larger on shifted validation (\(+2.3\) pp) than on clean validation (\(+1.7\) pp), and upscaling in E04 gave no clear benefit. Thus, pseudo-labelling accounted for much of the gain.
 
 Using the second DenseNet-121 as the teacher in another round of pseudo-labelling lowered shifted F1 to 0.828. This run also used Random Erasing and a larger batch size. A larger two-round chain reached 0.860 by averaging five models from different families, and an adjustment favouring Spaghetti alla rinfusa raised the score to 0.865. 
 
 \begin{results}
-    DenseNet-121, no pseudo-labels (256 px) & 0.804 & 0.8194 \\
-    DenseNet-121, pseudo-labels (384 px) & 0.834 & 0.8384 \\
+    DenseNet-121, no pseudo-labels (256 px) & 0.807 $\pm$ 0.011 & 0.8194 \\
+    DenseNet-121, pseudo-labels (384 px) & 0.830 $\pm$ 0.013 & 0.8384 \\
     DenseNet-121, second round of pseudo-labelling & 0.828 & 0.8326 \\
     Two-round chain, five-model ensemble (TTA8) & 0.860 & 0.8712 \\
     Two-round chain with Spaghetti bias correction (TTA8) & 0.865 & 0.8729 \\
