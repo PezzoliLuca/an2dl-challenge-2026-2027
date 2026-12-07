@@ -68,13 +68,12 @@ and removed all six images. Each image is normalized with the channel statistics
 and the training choices shared by all experiments.}
 Our final submission (\textbf{B5}) combines one round of pseudo-labelling on
 the test set with a five-model ensemble. In Stage A, the best three of five
-ImageNet-pretrained CNNs (ConvNeXt-Base RGB, EfficientNetV2-M grayscale,
-ResNeXt-101 RGB) were trained on the labelled images of each fold; for each
-fold, their averaged predictions selected class-balanced pseudo-labels among
-the test images, using only models that never saw that fold. In Stage B, the
-same three CNNs and two vision transformers, DINOv2 ViT-L/14
-(\(392 \times 392\)) and EVA-02-L/14 (\(448 \times 448\)), were retrained on
-the labelled images plus these pseudo-labels. Each test image is predicted
+ImageNet-pretrained CNNs (ConvNeXt-Base RGB, EfficientNetV2-M grayscale, ResNeXt-101 RGB) were trained on the training images of each fold. For each fold \(k\), the three Stage-A models trained without fold \(k\)
+averaged their predictions on the test images, and the most confident ones
+became pseudo-labels, split across classes in proportion to the training
+frequencies. Using only these models prevents the labels of fold \(k\) from
+leaking into its own validation through the pseudo-labels. In Stage B, the same three CNNs and two vision transformers, DINOv2 ViT-L/14
+(\(392 \times 392\)) and EVA-02-L/14 (\(448 \times 448\)), were retrained on the labelled images plus these pseudo-labels. Each test image is predicted
 under 16 views (8 rotations and flips, repeated after a \(45^\circ\)
 rotation) and the five members are averaged with equal weights (shifted OOF
 weighted F1 0.871, public score 0.8801). The four-model \textbf{B4} without
@@ -82,18 +81,17 @@ EVA-02-L (0.867, 0.8778) is our conservative second choice. The experiments
 below trace how we reached this pipeline from a single EfficientNet-B0
 (E01); E07--E09 describe its final steps.
 % Optional: delete this table if you describe the setup in prose.
-% Optional: delete this table if you describe the setup in prose.
 \begin{center}
 \small
 \begin{tabularx}{\linewidth}{@{}lX@{}}
     \toprule
     \textbf{Item} & \textbf{Setting} \\
     \midrule
-    Data split        & Five fixed folds on the 2,993 retained images, stratified by class and grouped by sky field. \\
-    Metric            & Weighted F1 on pooled out-of-fold predictions for clean, shifted (colour, brightness and blur changes approximating the test shift) and harsher versions of the validation images. The shifted score guided selection; from E08, a change was adopted only with $\geq +0.30$ pp shifted, no loss on the harsher views, at least 4 of 5 folds improved and no hard class below $-2$ pp. \\
-    Repetitions       & One run per fold and configuration; variability assessed with per-fold mean $\pm$ std, folds improved and a paired bootstrap 95\% CI. \\
-    Training defaults & From E04: ImageNet-pretrained CNNs at \(384 \times 384\); head trained alone for 5 epochs (AdamW, \(10^{-3}\)), then full fine-tuning for up to 35 epochs with layer-wise learning rates (\(3 \times 10^{-5}\) to \(5 \times 10^{-4}\)), warm-up, cosine decay and early stopping (patience 8); label smoothing 0.05, square-root class weights, frozen BN. Transformers (E08--E09) used lower learning rates and stochastic depth. Predictions averaged over 8 rotations and flips (16 views from E08). \\
-    Compute           & One 40 GB A100 (Mufasa) for all final runs; P100, Colab T4 and an RTX 4050 laptop for early experiments. \\
+    Data split        & Five fixed folds on the 2,993 retained images, balanced by class and grouped by sky field. \\
+    Metric            & Weighted F1 on pooled out-of-fold predictions for clean, shifted (colour, brightness and blur changes approximating the test shift) and harsher versions of the validation images. The shifted score guided selection.\\
+    Repetitions & One training run per fold and configuration (fixed seed). To judge whether a difference was real, we looked at the spread of the scores across the five folds (mean $\pm$ std), counted in how many folds the new configuration won, and computed a 95\% confidence interval of the gain by resampling the validation images 2000 times (paired bootstrap). \\
+    Training defaults & All models are ImageNet-pretrained (except the transformer weights of E08--E09) and trained in two phases: the new head alone for 5 epochs (\(10^{-3}\)), then the whole network, with early stopping after 8 epochs without improvement in clean weighted F1. E01--E03: \(256 \times 256\) inputs, Adam at \(10^{-4}\) for up to 25 epochs, plain cross-entropy. E04--E05 (folds 0--1) introduced AdamW with cosine decay, label smoothing 0.05, frozen batch normalization, \(384 \times 384\) inputs, layer-wise learning rates and the A1 augmentation. E06 added square-root class weights and pseudo-labels. E07--E09 fix the final recipe: \(384 \times 384\), up to 35 epochs, layer-wise rates \(3 \times 10^{-5}\) to \(5 \times 10^{-4}\), warm-up and cosine decay; the transformers (E08--E09) use lower rates, stochastic depth and their own input size (392 and 448). \\
+    Compute           & One 40 GB A100 and one 20 GB A100 for most of the runs; Colab T4 and an RTX 4050 laptop for early experiments. \\
     \bottomrule
 \end{tabularx}
 \end{center}
@@ -102,18 +100,11 @@ below trace how we reached this pipeline from a single EfficientNet-B0
 \subsection{E01: Baseline}
 \label{exp:e01}
 % ---------------------------------------------------------
-To obtain a reference score, we fine-tuned an ImageNet-pretrained EfficientNet-B0~\cite{tan2019efficientnet}
-on each of the five folds at the native \(256 \times 256\) resolution, with only
-rotations in \(90^\circ\) steps and flips as augmentation. The test
-prediction averages the five fold models. The baseline reached a weighted F1 of
-0.795 on clean validation but only 0.762 on shifted validation. Its public score
-(0.776) lay between the two and closer to the shifted one, so we used the
-shifted score to select models in all later experiments. Errors concentrate on
-Spaghetti alla rinfusa (F1 0.42), Riccioli (0.66) and Penne (0.70), and Riccioli
-absorbs 26\% of the Spaghetti alla rinfusa images.
+To obtain a reference score, we fine-tuned an ImageNet-pretrained EfficientNet-B0 ~\cite{tan2019efficientnet}
+on each of the five folds at the native \(256 \times 256\) resolution, with only rotations in \(90^\circ\) steps and flips as augmentation. The test prediction averages the five fold models. The baseline reached a weighted F1 of 0.795 on clean validation but only 0.762 on shifted validation. Errors concentrate on Spaghetti alla rinfusa (F1 = 0.42), Riccioli (0.66) and Penne (0.70), and Riccioli absorbs 26\% of the Spaghetti alla rinfusa images.
 
 \begin{results}
-    EfficientNet-B0, rotations and flips & 0.762 $\pm$ 0.021 & 0.776 \\
+    EfficientNet-B0 & 0.762 $\pm$ 0.021 & 0.776 \\
 \end{results}
 \guide{Then, for each
 experiment, explain why you ran it, what changed relative to an earlier
@@ -129,24 +120,16 @@ overfitting.'' Cite non-standard components~\cite{lecun2015deep}.}
 \subsection{E02: Photometric Augmentation}
 \label{exp:e02}
 % ---------------------------------------------------------
-To close the gap between clean and shifted validation in E01, we kept the
-model, folds, training and seeds of E01 and changed only the augmentation
-recipe. The photometric recipe adds random brightness, contrast and saturation
-changes, occasional hue shifts and a mild Gaussian blur to every training
-image; a second variant also moves the sky background of every image to a
-common level. Photometric augmentation raised the shifted score from 0.762 to
-0.780, on 4 of the 5 folds, and reduced the clean--shifted gap from 0.033 to
-0.011. The sky correction added 0.005 and was the only recipe above E01 on all
-five folds. The margin is small compared with the variation between folds, but
-the public score ranked the two recipes in the same order, so we continued with
-it. Averaging the predictions over the 8 rotations and reflections of each
-image (TTA8) added a further 0.008 without retraining; we use it in every later
-experiment.
+We changed only the augmentation
+recipe, keeping model, folds, training and seeds. The photometric recipe adds
+random brightness, contrast and saturation changes, occasional hue shifts and mild Gaussian blur; a second variant also moves the sky background to a common level. Photometric augmentation beat E01 (shifted 0.762) on 4 of 5
+folds, but the sky variant
+was better on all five, so we kept the latter.
 
 \begin{results}
     Photometric                          & 0.780 $\pm$ 0.028 & 0.793 \\
-    Photometric + sky correction         & 0.786 $\pm$ 0.022 & 0.796 \\
-    Photometric + sky correction, TTA8   & 0.793 $\pm$ 0.022 & -- \\
+    Photometric + sky correction         & 0.785 $\pm$ 0.022 & 0.796 \\
+    Photometric + sky correction, TTA8   & 0.793 $\pm$ 0.022 & 0.8020 \\
 \end{results}
 
 % ---------------------------------------------------------
@@ -155,21 +138,14 @@ experiment.
 % ---------------------------------------------------------
 With the photometric recipe and sky correction fixed, we asked whether a different network would
 do better. We trained seven ImageNet-pretrained networks from four families
-with exactly the setup of E02, so that only the network changes: two larger
-EfficientNets (B2, B3), three variants of ResNet-50 (plain, with grouped
-convolutions in ResNeXt-50~\cite{xie2017resnext}, and twice as wide in Wide
-ResNet-50-2~\cite{zagoruyko2016wide}), DenseNet-121~\cite{huang2017densenet}
+with exactly the setup of E02: two larger EfficientNets (B2, B3), three variants of ResNet-50 (plain, with grouped convolutions in ResNeXt-50~\cite{xie2017resnext}, and twice as wide in Wide ResNet-50 2~\cite{zagoruyko2016wide}), DenseNet-121~\cite{huang2017densenet}
 and ConvNeXt-Tiny~\cite{liu2022convnext}.
-Scaling EfficientNet helped little: B2 gained 0.011 over B0 and B3 only 0.002
-more. The three ResNets and DenseNet-121 all reached 0.806--0.810, whatever
-their size (7 to 67 M parameters). ConvNeXt-Tiny was the best single network
-(0.824, above B0 on all five folds). Any two networks predicted a different
-class for 10--14\% of the test images, so their errors only partly overlap:
-averaging the three ResNets gave 0.828, above each of them on all five folds,
-and one network per family (B3, ResNeXt-50, DenseNet-121, ConvNeXt-Tiny)
-reached 0.835, 0.011 above ConvNeXt-Tiny. The public scores ranked the three
-submissions in the same order. We therefore build all later solutions as
-ensembles of different families rather than as a single larger network.
+Larger EfficientNets helped only slightly, the three ResNets and DenseNet-121
+scored similarly regardless of their size, and ConvNeXt-Tiny was the best
+single network. However, any two networks
+disagreed on 10--14\% of the test images, so their errors only partially
+overlap. Averaging their predictions exploits this: the ensembles scored above their
+individual members, both offline and on the public leaderboard.
 
 \begin{results}
     EfficientNet-B2 / B3                   & 0.804 / 0.806     & --    \\
@@ -351,7 +327,7 @@ limitations remain. If relevant, mention promising changes not tested.}
 \clearpage
 \appendix
 
-\section{Team Contributions (mandatory)}
+\section{Team Contributions}
 All four team members independently explored the dataset and contributed to the shared pre-processing and evaluation protocol.
 
 
@@ -363,14 +339,14 @@ activities. Example:}
 \textbf{Alex Hathaway}: baseline, augmentation study, family study (E03), report writing.\\
 \textbf{Asli Pektekin}: hyperparameter tuning, E04, final report revision.
 
-\section{Use of AI and External Tools (mandatory)}
+\section{Use of AI and External Tools}
 \guide{List every AI model or tool used, with its exact name and version,
 and what it was used for, or write ``None''. Example: ``We used Claude
 Opus 5.5 to debug the data loader and to edit the language of Sections 1
 and 3, and GitHub Copilot for code completion in the training scripts.''}
 We used Claude Opus 5.5, through Claude Code in VS Code, to write and debug parts of the notebook code, to draft and edit the explanatory text and comments of the notebooks and to edit the language of the report and draft its sections from the outputs of our executed notebooks. We checked every AI suggestion against the course material and the notebook outputs.
 
-\section{Additional Material (optional)}
+\section{Additional Material}
 \guide{Optional supporting material, e.g., learning curves, confusion
 matrices, per-class results, or hyperparameter tables. Teachers may
 ignore this section, so the main body must be self-contained: do not
@@ -389,7 +365,7 @@ Main properties of the dataset as provided, measured in the data exploration not
     Images ($256 \times 256$ RGB PNG)                          & 4,328 & 14,736 \\
     Labelled classes                                           & 10    & -- \\
     Largest / smallest class (Gnocchi / Penne)                 & 744 / 83 & -- \\
-    Images with a pasted face                                  & 332   & 0 \\
+    Images with aliens                                  & 332   & 0 \\
     Blank (nearly uniform) frames                              & 1     & 2 \\
     Brighter altered copies of other training images           & 996   & -- \\
     Pairs of originals with conflicting labels                 & 3     & -- \\
