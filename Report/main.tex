@@ -1,20 +1,16 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage{an2dl}
 
-\renewcommand{\guide}[1]{}
 % Team data: 4 members.
 \teamname{Overfitting Society}
 \member{Luca Pezzoli}{11135422}{lucapezzoli}
 \member{Diana Bonalumi}{10782654}{dianabonalumi}
 \member{Alex Hathaway}{10829946}{alexhathaway11}
 \member{Asli Pektekin}{322682}{aslpektekin}
-% \member{Name5 Surname5}{Student ID 5}{kaggle5}
 
 \begin{document}
 
 \maketitle
-%\showrules % Read and understand the rules, then remove this command
-           % to use the full three-page allowance.
 
 % =========================================================
 \section{Dataset Description}
@@ -22,21 +18,10 @@
 % =========================================================
 Ten-class classification of $256 \times 256$ RGB galaxy images, scored by weighted F1, with 4,328 training and 14,736 test images. The training set is imbalanced (744 Gnocchi vs.\ 83 Penne) and has corrupted images. The test images also look different from the training ones: compared with training images, 18\% of them have a stronger green or magenta tint and 29\% look smoother, as if blurred. This motivated cleaning and photometric augmentation. All details are in Appendix~\ref{app:dataset}.
 
-\guide{Describe the dataset in no more than five lines of text in the
-compiled report. Include only the essential information: task, dataset
-size, classes/targets, and any relevant class imbalance or other key
-characteristics.}
-
 % =========================================================
 \section{Pre-processing}
 \label{sec:preprocessing}
 % =========================================================
-\guide{Briefly describe any data cleaning and pre-processing steps shared
-by the experiments (e.g., removing invalid samples, resizing,
-normalization). This section is optional: if no pre-processing is needed,
-it may be omitted. Report experiment-specific changes in
-Section~\ref{sec:log}.}
-
 We removed 1,335 of the 4,328 training images, keeping 2,993 (Appendix~\ref{app:cleaning}). Alien faces and the blank frame were found with simple pixel statistics. The largest group were 996 altered copies: images of a galaxy already in the training set, with a brighter sky and a label swapped to a similar class (Gnocchi and Ravioli or Fusilli con la sbarra and Fusilli stretti). Since the same galaxy appeared under two labels, we kept the original and removed the altered copy. We recognized copies by the background stars around the galaxy,
 which stay in the same positions when brightness or noise is changed. The same matching found three pairs of images of the same galaxy with different labels but no brightened view, so we could not tell which label was correct
 and removed all six images. Each image is normalized with the channel statistics used to pretrain its backbone (ImageNet for the CNNs and DINOv2, CLIP for EVA-02); input resolution and augmentation vary between experiments and are reported in Section~\ref{sec:log}.
@@ -53,8 +38,6 @@ pseudo-labels of the test set, and predicted under 16 rotated and flipped
 views. The four-model \textbf{B4} without EVA-02-L (0.8778) is our second
 choice. The experiments below trace how we reached this pipeline from a
 single EfficientNet-B0.
-% Optional: delete this table if you describe the setup in prose.
-% Optional: delete this table if you describe the setup in prose.
 {\small
 \setlength{\LTpre}{\smallskipamount}\setlength{\LTpost}{\smallskipamount}
 \begin{longtable}{@{}l p{\dimexpr\linewidth-2.8cm-2\tabcolsep\relax}@{}}
@@ -223,18 +206,9 @@ All team members contributed equally in the dataset exploration, pre-processing 
 \textbf{Asli Pektekin}: ConvNext family (E03), E04-E05, E08-E09
 
 \section{Use of AI and External Tools}
-\guide{List every AI model or tool used, with its exact name and version,
-and what it was used for, or write ``None''. Example: ``We used Claude
-Opus 5.5 to debug the data loader and to edit the language of Sections 1
-and 3, and GitHub Copilot for code completion in the training scripts.''}
 We used Claude Opus 5.5 and Gemini 4 Neon, through Claude Code and Antigravity in VS Code, to write and debug parts of the notebook code, to draft and edit the explanatory text and comments of the notebooks and to edit the language of the report and draft its sections from the outputs of our executed notebooks. We checked every AI suggestion against the course material and the notebook outputs.
 
 \section{Additional Material}
-\guide{Optional supporting material, e.g., learning curves, confusion
-matrices, per-class results, or hyperparameter tables. Teachers may
-ignore this section, so the main body must be self-contained: do not
-move results or explanations needed to follow
-Sections~\ref{sec:dataset}--\ref{sec:log} here.}
 \subsection{Original Dataset}
 \label{app:dataset}
 Main properties of the dataset as provided, measured in the data exploration notebook. Intensities are on the 0--255 scale.
