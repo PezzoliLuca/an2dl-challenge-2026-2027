@@ -176,11 +176,7 @@ leaderboard, so we adopted it.
 \subsection{E08--E09: 16-View TTA and Vision Transformers (Final Submission)}
 \label{exp:e08}
 % ---------------------------------------------------------
-As the Stage-B CNNs agreed more often, we sought gains at inference and from
-new members. On rotated and channel-permuted images, a new augmentation recipe
-could gain at most 0.16 pp, so we instead added \(45^\circ\)-rotated views to
-TTA (TTA16). We then trained in Stage B (lower learning rates) two vision
-transformers~\cite{dosovitskiy2021vit} with distinct pretraining: DINOv2
+As the Stage-B CNNs agreed more often, we search gains at inference and from new members. On rotated and channel-permuted images, a new augmentation recipe could gain at most 0.16 pp, so we instead added \(45^\circ\)-rotated views to TTA (TTA16). We then trained in Stage B (lower learning rates) two vision transformers~\cite{dosovitskiy2021vit} with distinct pretraining: DINOv2
 ViT-L/14 (\(392 \times 392\)) and EVA-02-L/14~\cite{fang2024eva02}
 (\(448 \times 448\)). Adding DINOv2 (B4) improved shifted F1 on 5/5 folds,
 whereas replacing ResNeXt-101 failed our fold rule (3/5). EVA-02-L was our
