@@ -74,7 +74,7 @@ single EfficientNet-B0.
 \label{exp:e01}
 % ---------------------------------------------------------
 As a reference, we fine-tuned an ImageNet-pretrained
-EfficientNet-B0~\cite{tan2019efficientnet} on each fold at the native
+EfficientNet-B0 on each fold at the native
 \(256 \times 256\) resolution, with Adam at \(10^{-4}\) and only rotations in
 \(90^\circ\) steps and flips as augmentation; the test prediction averages
 the five fold models. It scored 0.795 on clean but only 0.762 on shifted
@@ -98,7 +98,7 @@ so we kept the latter.
 % ---------------------------------------------------------
 With the photometric recipe and sky correction fixed, we asked whether a different network would
 do better. We trained seven ImageNet-pretrained networks from four families
-with exactly the setup of E02: two larger EfficientNets (B2, B3), three variants of ResNet-50~\cite{he2016resnet} (plain, with grouped convolutions in ResNeXt-50~\cite{xie2017resnext}, and twice as wide in Wide ResNet-50 2~\cite{zagoruyko2016wide}), DenseNet-121~\cite{huang2017densenet}
+with exactly the setup of E02: two larger EfficientNets (B2, B3), three variants of ResNet-50 (plain, with grouped convolutions in ResNeXt-50, and twice as wide in Wide ResNet-50 2), DenseNet-121
 and ConvNeXt-Tiny~\cite{liu2022convnext}.
 Larger EfficientNets helped only slightly, the three ResNets and DenseNet-121
 scored similarly regardless of their size, and ConvNeXt-Tiny was the best
@@ -118,7 +118,7 @@ individual members, both offline and on the public leaderboard.
 % ---------------------------------------------------------
 Before running all five folds, we tested training choices on a single
 network (ResNeXt-50) using only folds 0--1. The biggest improvement came from
-a more careful fine-tuning recipe: AdamW~\cite{loshchilov2019adamw} with a learning rate that slowly
+a more careful fine-tuning recipe: AdamW with a learning rate that slowly
 decreases (cosine decay), mild label smoothing (0.05), and smaller learning
 rates for the early pretrained layers than for the new ones. It also raised
 Spaghetti alla rinfusa from 0.425 to 0.515, so it became the default for all
