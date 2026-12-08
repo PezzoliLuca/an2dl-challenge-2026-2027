@@ -33,7 +33,7 @@ and removed all six images. Each image is normalized with the channel statistics
 Our final submission (\textbf{B5}, public score 0.8801) averages five models
 with equal weights: three CNNs (ConvNeXt-Base RGB, EfficientNetV2-M~\cite{tan2021efficientnetv2}
 grayscale, ResNeXt-101 RGB) and two vision transformers (DINOv2 ViT-L/14~\cite{oquab2024dinov2},
-EVA-02-L/14), all trained on the labelled images plus class-balanced
+EVA-02-L/14~\cite{fang2024eva02}), all trained on the labelled images plus class-balanced
 pseudo-labels of the test set, and predicted under 16 rotated and flipped
 views. The four-model \textbf{B4} without EVA-02-L (0.8778) is our second
 choice. The experiments below trace how we reached this pipeline from a
@@ -107,8 +107,8 @@ rates for the early pretrained layers than for the new ones. It also raised
 Spaghetti alla rinfusa from 0.425 to 0.515, so it became the default for all
 later models. Letting batch normalization re-estimate its statistics
 cancelled this gain, so we kept them frozen where it helped; gradual
-unfreezing, \(224 \times 224\) crops and larger \(384 \times 384\) inputs also
-scored lower. Next, we built a harsh validation set with colour casts, darker
+unfreezing, \(224 \times 224\) crops and \(384 \times 384\) inputs
+(with unfrozen BN, batch 32) also scored lower. Next, we built a harsh validation set with colour casts, darker
 skies and blur as frequent as in the test images, and compared three ideas.
 The test-calibrated augmentation A1 improved every validation set, so it
 replaced \texttt{photometric\_sky} in all later experiments; Mixup hurt,
@@ -160,7 +160,7 @@ leaderboard, so we adopted it.
 \label{exp:e08}
 % ---------------------------------------------------------
 As the Stage-B CNNs agreed more often, we search gains at inference and from new members. On rotated and channel-permuted images, a new augmentation recipe could gain at most 0.16 pp, so we instead added \(45^\circ\)-rotated views to TTA (TTA16). We then trained in Stage B (lower learning rates) two vision transformers~\cite{dosovitskiy2021vit} with distinct pretraining: DINOv2
-ViT-L/14 (\(392 \times 392\)) and EVA-02-L/14~\cite{fang2024eva02}
+ViT-L/14 (\(392 \times 392\)) and EVA-02-L/14
 (\(448 \times 448\)). Adding DINOv2 (B4) improved shifted F1 on 5/5 folds,
 whereas replacing ResNeXt-101 failed our fold rule (3/5). EVA-02-L was our
 strongest, most stable single model; added equally (B5), it passed every check
