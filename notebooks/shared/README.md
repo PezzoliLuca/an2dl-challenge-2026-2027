@@ -6,16 +6,16 @@ Twelve notebooks, meant to be read and executed **in numerical order**. The fina
 |---|---|---|
 | 01 | `01_data_exploration` | Class imbalance, train vs test statistics, audit of corrupted, duplicate and intruder images |
 | 02 | `02_data_preprocessing` | Cleaned training set, the five shared sky-grouped folds, the `clean`/`shifted` validation views, and `galaxy_data.py`|
-| 03 | `E01_baseline_benchmark` | EfficientNet-B0 baseline, 5-fold CV |
-| 04 | `E02_photometric_augmentation` | Augmentation against the train–test shift; TTA |
-| 05 | `E03_backbone_families` | Eight backbones under one recipe; first ensembles |
-| 06 | `E04_fine_tuning_and_resolution` | Fine-tuning recipe ablations (ResNeXt-50, folds 0–1) |
-| 07 | `E05_test_calibrated_augmentation` | Augmentation calibrated on the test images, Mixup, grayscale input; introduces the `harsh` validation view |
-| 08 | `E06_first_pseudo_labels` | First pseudo-labelling test (DenseNet-121) |
-| 09 | `E07_pseudo_labelling_stageA_stageB` | Stage A (5 CNNs) → teacher ensemble → Stage B (3 CNNs with class-balanced pseudo-labels) |
-| 10 | `E08_tta16_and_dinov2` | 16-view TTA; DINOv2 ViT-L as fourth member (B4) |
-| 11 | `E09_eva02_fifth_member` | EVA-02-L as fifth member (B5) → **`final_submission.csv`** |
-| 12 | `where_the_final_ensemble_looks` | Grad-CAM / attention maps of the five final members (no training) |
+| 03 | `03_E01_baseline_benchmark` | EfficientNet-B0 baseline, 5-fold CV |
+| 04 | `04_E02_photometric_augmentation` | Augmentation against the train–test shift; TTA |
+| 05 | `05_E03_backbone_families` | Eight backbones under one recipe; first ensembles |
+| 06 | `06_E04_fine_tuning_and_resolution` | Fine-tuning recipe ablations (ResNeXt-50, folds 0–1) |
+| 07 | `07_E05_test_calibrated_augmentation` | Augmentation calibrated on the test images, Mixup, grayscale input; introduces the `harsh` validation view |
+| 08 | `08_E06_first_pseudo_labels` | First pseudo-labelling test (DenseNet-121) |
+| 09 | `09_E07_pseudo_labelling_stageA_stageB` | Stage A (5 CNNs) → teacher ensemble → Stage B (3 CNNs with class-balanced pseudo-labels) |
+| 10 | `10_E08_tta16_and_dinov2` | 16-view TTA; DINOv2 ViT-L as fourth member (B4) |
+| 11 | `11_E09_eva02_fifth_member` | EVA-02-L as fifth member (B5) → **`submission_E09_B5_tta16.csv`** |
+| 12 | `12_where_the_final_ensemble_looks` | Grad-CAM / attention maps of the five final members (no training) |
 
 ## Dependencies between notebooks
 
