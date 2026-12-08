@@ -46,10 +46,10 @@ single EfficientNet-B0.
     \midrule
     \endhead
     Data split        & Five fixed folds on the 2,993 retained images, balanced by class and grouped by sky field. \\
-    Metric            & Weighted F1 on pooled out-of-fold predictions for clean, shifted (colour, brightness and blur changes approximating the test shift) and harsher versions of the validation images. The shifted score guided selection; from E08, a change needed $+0.30$ pp shifted, no loss on the harsher views, 4 of 5 folds improved and no hard class below $-2$ pp. \\
+    Metric            & Weighted F1 on pooled out-of-fold predictions for clean, shifted (colour, brightness and blur changes approximating the test shift) and harsher versions of the validation images. Choices were based mainly on the shifted score: a change had to improve it on most folds without hurting the harsher views. \\
     Repetitions       & One run per fold and configuration. A gain was trusted if it was large compared with the spread across folds (mean $\pm$ std), held on most folds, and its 95\% bootstrap confidence interval over the validation images excluded zero. \\
     Training defaults & Pretrained backbones trained in two phases: the new head alone for 5 epochs (\(10^{-3}\)), then the whole network, with early stopping after 8 epochs without improvement in clean weighted F1. Optimizer, resolution and regularization change along the log and are given in each experiment. \\
-    Compute           & One 40 GB A100 and one 20 GB A100 for most of the runs; Colab T4 and an RTX 4050 laptop for early experiments. \\
+    Compute           & A100 GPUs (40 GB and a 20 GB slice) for most runs; Colab T4 and an RTX 4050 early on. \\
     \bottomrule
 \end{longtable}}
 % ---------------------------------------------------------
@@ -81,7 +81,7 @@ so we kept the latter.
 % ---------------------------------------------------------
 With the photometric recipe and sky correction fixed, we asked whether a different network would
 do better. We trained seven ImageNet-pretrained networks from four families
-with exactly the setup of E02: two larger EfficientNets (B2, B3), three variants of ResNet-50 (plain, with grouped convolutions in ResNeXt-50, and twice as wide in Wide ResNet-50 2), DenseNet-121
+with exactly the setup of E02: two larger EfficientNets (B2, B3), ResNet-50, ResNeXt-50, Wide ResNet-50-2, DenseNet-121
 and ConvNeXt-Tiny~\cite{liu2022convnext}.
 Larger EfficientNets helped only slightly, the three ResNets and DenseNet-121
 scored similarly regardless of their size, and ConvNeXt-Tiny was the best
@@ -101,8 +101,7 @@ its best member offline, and both beat ConvNeXt-Tiny on the leaderboard.
 % ---------------------------------------------------------
 Before running all five folds, we tested training choices on a single
 network (ResNeXt-50) using only folds 0--1. The biggest improvement came from
-a more careful fine-tuning recipe: AdamW with a learning rate that slowly
-decreases (cosine decay), mild label smoothing (0.05), and smaller learning
+a more careful fine-tuning recipe: AdamW with cosine decay, label smoothing 0.05 and smaller learning
 rates for the early pretrained layers than for the new ones. It also raised
 Spaghetti alla rinfusa from 0.425 to 0.515, so it became the default for all
 later models. Letting batch normalization re-estimate its statistics
@@ -159,12 +158,12 @@ leaderboard, so we adopted it.
 \subsection{E08--E09: 16-View TTA and Vision Transformers (Final Submission)}
 \label{exp:e08}
 % ---------------------------------------------------------
-As the Stage-B CNNs agreed more often, we search gains at inference and from new members. On rotated and channel-permuted images, a new augmentation recipe could gain at most 0.16 pp, so we instead added \(45^\circ\)-rotated views to TTA (TTA16). We then trained in Stage B (lower learning rates) two vision transformers~\cite{dosovitskiy2021vit} with distinct pretraining: DINOv2
+As the Stage-B CNNs agreed more often, we sought gains at inference and from new members. On rotated and channel-permuted images, a new augmentation recipe could gain at most 0.16 pp, so we instead added \(45^\circ\)-rotated views to TTA (TTA16). Its gain is small (\(+0.12\) pp shifted, within noise), but it costs no training and improves all views, so we kept it. We then trained in Stage B (lower learning rates) two vision transformers~\cite{dosovitskiy2021vit} with distinct pretraining: DINOv2
 ViT-L/14 (\(392 \times 392\)) and EVA-02-L/14
 (\(448 \times 448\)). Adding DINOv2 (B4) improved shifted F1 on 5/5 folds,
-whereas replacing ResNeXt-101 failed our fold rule (3/5). EVA-02-L was our
-strongest, most stable single model; added equally (B5), it passed every check
-(shifted \(+0.49\) pp, 4/5 folds, 95\% CI \([+0.04, +0.94]\); Spaghetti
+whereas replacing ResNeXt-101 improved only 3/5 folds. EVA-02-L was our
+strongest, most stable single model; added equally (B5), it improved shifted by \(+0.49\) pp
+(4/5 folds, 95\% CI \([+0.04, +0.94]\); Spaghetti
 \(+3.0\) pp), making B5 our final submission and B4 our backup. Grad-CAM and
 attention maps confirm all five focus on the galaxy (Appendix~\ref{app:gradcam}).
 
