@@ -258,17 +258,14 @@ Changes to the training set during cleaning, in the order each filter was applie
 \clearpage
 \subsection{Saliency Analysis of B5 (Grad-CAM and Attention)}
 \label{app:gradcam}
-To verify that the final five-model ensemble (\textbf{B5}) relies on galaxy
-morphology rather than sky-background artefacts, we inspected fold-0 validation
-images with Grad-CAM (three CNNs and EVA-02-L) and last-block \texttt{[CLS]}
-attention (DINOv2). Across the top four correct examples in
+To verify that the final five-model ensemble (\textbf{B5}) we inspected fold-0 validation
+images with Grad-CAM (three CNNs and EVA-02-L) and last-block \texttt{[CLS]} attention (DINOv2). Across the top four correct examples in
 Figure~\ref{fig:gradcam}, all five members concentrate on the galaxy: the CNNs
 highlight compact core, bar and disc regions, DINOv2 traces the outer arms and
 outline, and EVA-02-L attends to the galaxy envelope and arms with broader
 patch-level activation. On the three most confident hard-class errors (bottom
 rows), all five models still attend to the galaxy and agree on the wrong class
-with $p = 0.91$--$0.98$, pointing to visual ambiguity between neighbouring
-morphological classes rather than background shortcuts.
+with $p = 0.91$--$0.98$.
 
 \begin{figure}[htbp]
 \centering
