@@ -87,8 +87,8 @@ Larger EfficientNets helped only slightly, the three ResNets and DenseNet-121
 scored similarly regardless of their size, and ConvNeXt-Tiny was the best
 single network. However, any two networks
 disagreed on 10--14\% of the test images, so their errors only partially
-overlap. Averaging their predictions exploits this: the ensembles scored above their
-individual members, both offline and on the public leaderboard.
+overlap. Averaging their predictions exploits this: every ensemble beat
+its best member offline, and both beat ConvNeXt-Tiny on the leaderboard.
 
 \begin{results}
     ConvNeXt-Tiny                          & 0.824 $\pm$ 0.008 & 0.8195 \\
@@ -107,8 +107,8 @@ rates for the early pretrained layers than for the new ones. It also raised
 Spaghetti alla rinfusa from 0.425 to 0.515, so it became the default for all
 later models. Letting batch normalization re-estimate its statistics
 cancelled this gain, so we kept them frozen where it helped; gradual
-unfreezing, \(224 \times 224\) crops and \(384 \times 384\) inputs
-(with unfrozen BN, batch 32) also scored lower. Next, we built a harsh validation set with colour casts, darker
+unfreezing, \(224 \times 224\) crops and \(384 \times 384\) inputs, all tested
+with unfrozen BN, also scored lower. Next, we built a harsh validation set with colour casts, darker
 skies and blur as frequent as in the test images, and compared three ideas.
 The test-calibrated augmentation A1 improved every validation set, so it
 replaced \texttt{photometric\_sky} in all later experiments; Mixup hurt,
