@@ -5,8 +5,12 @@ Team **Overfitting Society**'s solution to the image classification challenge of
 A.Y. 2026/27.
 
 Our final submission is an ensemble of three CNNs and two vision transformers, trained
-with class-balanced pseudo-labels of the test set. It scored **0.8801 weighted F1** on the
-public leaderboard.
+with class-balanced pseudo-labels of the test set.
+
+| Leaderboard | Weighted F1 | Rank |
+|---|:-:|:-:|
+| Public | 0.8801 | 29th |
+| **Private (final)** | **0.8809** | **28th** |
 
 📄 **[Read the report (PDF)](report/report.pdf)**
 
@@ -61,7 +65,7 @@ couldn't be fully trusted, and the data shows it in three ways:
 | E04–E05 | AdamW + cosine + layer-wise LRs; test-calibrated augmentation; grayscale model | 0.849¹ | – |
 | E06–E07 | Class-balanced pseudo-labelling (Stage A teacher → Stage B students) | 0.860 | 0.8727 |
 | E08 | 16-view TTA, DINOv2 ViT-L/14 as fourth member (B4) | 0.867 | 0.8778 |
-| **E09** | **EVA-02-L/14 as fifth member (B5, final)** | **0.871** | **0.8801** |
+| **E09** | **EVA-02-L/14 as fifth member (B5, final)** | **0.871** | **0.8801** (private 0.8809) |
 
 <sub>¹ ResNeXt-50 on folds 0–1 only.</sub>
 
