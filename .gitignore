@@ -1,24 +1,26 @@
-# Dataset & course reference materials (local only, too large / non-code)
+# Dataset and course material (not redistributed)
 Data/
 data/
 Lectures/
 Exercise sessions/
 Kaggle challenge screenshots/
-ANNDL_exercises/
 
-# Outputs, checkpoints, logs, archives
-**/outputs/*
-!/outputs/shared/
-/outputs/shared/*
-# Shared EDA and preprocessing results used by all four teammates
-!/outputs/shared/image_stats.csv
-!/outputs/shared/train_audit.csv
-!/outputs/shared/field_links.csv
-!/outputs/shared/train_manifest.csv
-!/outputs/shared/test_manifest.csv
-!/outputs/shared/fold_stats.json
-!/outputs/shared/galaxy_data.py
-logs/
+# Experiment outputs: only the shared preprocessing results are versioned
+outputs/*
+!outputs/shared/
+outputs/shared/*
+!outputs/shared/image_stats.csv
+!outputs/shared/train_audit.csv
+!outputs/shared/field_links.csv
+!outputs/shared/train_manifest.csv
+!outputs/shared/test_manifest.csv
+!outputs/shared/fold_stats.json
+!outputs/shared/galaxy_data.py
+
+# Local timm install used by notebooks 10-12
+pylib/
+
+# Checkpoints and archives
 *.pt
 *.pth
 *.ckpt
@@ -28,40 +30,31 @@ logs/
 *.zip
 *.tar
 *.tar.gz
+logs/
 
 # Python & Jupyter
 __pycache__/
 *.py[cod]
-*$py.class
 .ipynb_checkpoints/
 .venv/
 venv/
 env/
-.pytest_cache/
-.mypy_cache/
 
-# LaTeX build artifacts of the report (compile with latexmk inside Report/)
-Report/*.aux
-Report/*.bbl
-Report/*.blg
-Report/*.log
-Report/*.out
-Report/*.fls
-Report/*.fdb_latexmk
-Report/*.synctex.gz
-Report/*.toc
-Report/main.pdf
+# LaTeX build files (build with: latexmk -pdf -jobname=report main.tex)
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+report/*.toc
+report/main.pdf
 
 # OS & editor files
 .DS_Store
 ._*
 *.swp
-*.swo
 .vscode/
 .idea/
-
-CLAUDE.md
-Context.md
-
-# Claude Code personal settings
-.claude/settings.local.json
